@@ -128,7 +128,7 @@ hardware.nvidia = {
     powerManagement.finegrained = false;
     open = true;
     nvidiaSettings = true;
-    package = hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.latest;
+    package = config.boot.kernelPackages.nvidiaPackages.latest;
 };
 # Fix Hardware acceleration routing for browsers
 environment.variables = {
