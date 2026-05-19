@@ -177,7 +177,7 @@ unzip
 cpuinfo
 cpupower-gui
 cpufrequtils
-lutris
+git
 protonplus
 zapzap
 heroic
@@ -246,6 +246,22 @@ services.tailscale.enable = true;
     "nix-command"
     "flakes"
   ];
+
+  # Habilita suporte a mdadm
+  boot.swraid = {
+    enable = true;
+    mdadmConf = ''
+      ARRAY /dev/md0 metadata=1.2 UUID=f9fb0e97:43188e31:098d262f:7136fb48
+    '';
+  };
+
+  # Monta automaticamente na inicialização
+  fileSystems."/mnt/raid" = {
+    device = "/dev/md0";
+    fsType = "btrfs";
+    options = [ "defaults" "nofail" ];  # nofail: não trava o boot se falhar
+  };
+
 #Montar o HD/SSD
 #fileSystems."/home/efraim/Jogos" = {
 #    device = "/dev/disk/by-uuid/35e2a56f-027c-4d3b-992f-effce3caae43";
