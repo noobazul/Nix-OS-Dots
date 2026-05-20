@@ -55,9 +55,9 @@ nix.settings = {
   # Enable the X11 windowing system.
   services.xserver.enable = true;
 
-  # Enable the Cinnamon Desktop Environment.
-  services.xserver.displayManager.lightdm.enable = true;
-  services.xserver.desktopManager.cinnamon.enable = true;
+  # Tentativa possivelmente falha de instalar o gnome
+ services.displayManager.gdm.enable = true;
+  services.desktopManager.gnome.enable = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -175,6 +175,7 @@ gedit
 ffmpeg-full
 unzip
 cpuinfo
+nwg-look
 cpupower-gui
 cpufrequtils
 git
@@ -183,11 +184,12 @@ zapzap
 heroic
 boxbuddy
 distrobox
-#sunshine
+sunshine
 pcsx2
 obs-studio
 discord
 python314
+rpcs3
 python313
 gearlever
 yt-dlp
@@ -203,6 +205,7 @@ vulkan-validation-layers
 libvdpau-va-gl
 egl-wayland
 wgpu-utils
+gnome-tweaks
 mesa
 libglvnd
 nvitop
@@ -256,11 +259,14 @@ services.tailscale.enable = true;
   };
 
   # Monta automaticamente na inicialização
-  fileSystems."/mnt/raid" = {
+  fileSystems."/home/efraim/Raid" = {
     device = "/dev/md0";
     fsType = "btrfs";
     options = [ "defaults" "nofail" ];  # nofail: não trava o boot se falhar
   };
+
+
+
 
 #Montar o HD/SSD
 #fileSystems."/home/efraim/Jogos" = {
