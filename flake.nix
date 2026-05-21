@@ -7,7 +7,7 @@
   };
 
 
-  outputs = { self, nixpkgs, nixpkgs-stable,... }:
+  outputs = { self, nixpkgs, nixpkgs-stable, ... }@inputs:
     {
       nixosConfigurations.NixOS = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs;};
