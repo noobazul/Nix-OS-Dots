@@ -1,8 +1,12 @@
-# Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
+
+let
+  pkgs-stable = import inputs.nixpkgs-stable {
+    inherit (pkgs) system;
+    config.allowUnfree = true;
+  };
+in
 
 {
   imports =
@@ -213,7 +217,10 @@ libGL
 vulkan-loader
 vulkan-validation-layers
 nvidia-vaapi-driver
-];
+]
+++ (with pkgs-stable; [
+    wolfssl
+  ]);
 
 #Zerotier
 services.zerotierone = {
