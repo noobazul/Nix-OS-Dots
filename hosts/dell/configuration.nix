@@ -109,7 +109,6 @@
     heroic
     lutris
     obs-studio
-    inputs.app-manager.packages.x86_64-linux.default
     gamescope
     chatgpt
     opencode-desktop

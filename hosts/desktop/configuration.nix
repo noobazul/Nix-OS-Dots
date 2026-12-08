@@ -225,6 +225,7 @@ in
       python313
       chatgpt
       wget
+      inputs.app-manager.packages.x86_64-linux.default
       yt-dlp
       telegram-desktop
       mangohud
