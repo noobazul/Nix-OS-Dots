@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  lib,
   inputs,
   mods,
   ...
@@ -31,10 +30,18 @@ in
     "nvidia_uvm"
   ];
 
+  # Enable redistributable firmware and AMD CPU microcode updates.
+  hardware.enableRedistributableFirmware = true;
+  hardware.cpu.amd.updateMicrocode = true;
+
   #N lembro oq esse treco faz
 
   nix.settings = {
     download-buffer-size = 524288000; # 500 MiB
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
   };
 
   #O nome ja diz oq faz
@@ -68,8 +75,16 @@ in
     LC_TIME = "pt_BR.UTF-8";
   };
 
-  # Enable the X11 windowing system.
-  services.xserver.enable = true;
+  services.xserver = {
+    # Enable the X11 windowing system.
+    enable = true;
+    # Configure keymap in X11
+    xkb = {
+      layout = "br";
+      variant = "";
+    };
+    videoDrivers = [ "nvidia" ];
+  };
 
   # Tentativa possivelmente falha de instalar o kde
   services.desktopManager.plasma6.enable = true;
@@ -78,12 +93,6 @@ in
 
     #Tentativa possivelmente bugada de instalar o wayland no sddm
     wayland.enable = true;
-  };
-
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "br";
-    variant = "";
   };
 
   # Configure console keymap
@@ -97,8 +106,10 @@ in
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
+    alsa = {
+      enable = true;
+      support32Bit = true;
+    };
     pulse.enable = true;
     # If you want to use JACK applications, uncomment this
     #jack.enable = true;
@@ -147,7 +158,6 @@ in
   };
 
   #Drivers NVIDIA
-  services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = false;
@@ -159,12 +169,10 @@ in
   # Fix Hardware acceleration routing for browsers
   environment.variables = {
     NIXOS_OZONE_WL = "1";
-    MOZ_DISABLE_RDD_SANDBOX = "1";
     LIBVA_DRIVER_NAME = "nvidia";
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     NVD_BACKEND = "direct";
-    EGL_PLATFORM = "wayland";
   };
 
   # Docker GPU Support
@@ -181,11 +189,7 @@ in
     enable32Bit = true;
   };
 
-  environment.sessionVariables = {
-    LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-    GBM_BACKEND = "nvidia-drm";
-    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-  };
+  environment.sessionVariables.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
 
   #Cuda
   #nixpkgs.config.cudaSupport = true;
@@ -216,11 +220,11 @@ in
       pcsx2
       obs-studio
       discord
+      vlc
       python314
       python313
       chatgpt
       wget
-      inputs.app-manager.packages.x86_64-linux.default
       yt-dlp
       telegram-desktop
       mangohud
@@ -276,12 +280,6 @@ in
   #Tailscale
 
   services.tailscale.enable = true;
-
-  #Faz algo
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
 
   #Sunshine
 
