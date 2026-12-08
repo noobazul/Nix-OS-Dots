@@ -10,24 +10,33 @@
     efi.canTouchEfiVariables = true;
   };
 
+  # Firmware, microcódigo e aceleração para o Intel Haswell (HD Graphics 4400).
+  hardware = {
+    enableRedistributableFirmware = true;
+    cpu.intel.updateMicrocode = true;
+    graphics = {
+      enable = true;
+      enable32Bit = true;
+      extraPackages = [ pkgs.intel-vaapi-driver ];
+    };
+  };
+
   # Define o nome do computador e gerencia a conexão de rede.
   networking = {
     hostName = "Dell";
     networkmanager.enable = true;
   };
 
-
   hardware.bluetooth = {
-  enable = true;
-  powerOnBoot = true;
-  settings = {
-    General = {
-      Experimental = true; # Enables battery level display for earbuds
-      FastConnectable = true;
+    enable = true;
+    powerOnBoot = true;
+    settings = {
+      General = {
+        Experimental = true; # Enables battery level display for earbuds
+        FastConnectable = true;
+      };
     };
   };
-};
-
 
   # Define o fuso horário, o idioma padrão e o mapa de teclas do console.
   time.timeZone = "America/Maceio";
@@ -46,6 +55,7 @@
 
     displayManager.sddm.enable = true; # Tela de login.
     desktopManager.plasma6.enable = true; # Ambiente KDE Plasma 6.
+    libinput.enable = true; # Touchpad e dispositivos de entrada.
     printing.enable = true; # Serviço de impressão.
     pulseaudio.enable = false; # O PipeWire fornece os serviços de áudio.
     pipewire = {
@@ -56,6 +66,9 @@
       };
       pulse.enable = true; # Compatibilidade com aplicativos PulseAudio.
     };
+    upower.enable = true; # Bateria e gerenciamento de energia no Plasma.
+    thermald.enable = true; # Controle térmico para o processador Intel.
+    power-profiles-daemon.enable = true;
   };
 
   # Permite que serviços de áudio usem prioridades em tempo real.
