@@ -31,5 +31,13 @@
           (hosts + "/desktop/configuration.nix")
         ];
       };
+
+      nixosConfigurations.Dell = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs mods hosts; };
+        system = "x86_64-linux";
+        modules = [
+          (hosts + "/dell/configuration.nix")
+        ];
+      };
     };
 }
