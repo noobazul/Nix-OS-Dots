@@ -16,6 +16,19 @@
     networkmanager.enable = true;
   };
 
+
+  hardware.bluetooth = {
+  enable = true;
+  powerOnBoot = true;
+  settings = {
+    General = {
+      Experimental = true; # Enables battery level display for earbuds
+      FastConnectable = true;
+    };
+  };
+};
+
+
   # Define o fuso horário, o idioma padrão e o mapa de teclas do console.
   time.timeZone = "America/Maceio";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -59,14 +72,16 @@
     packages = [ pkgs.kdePackages.kate ];
   };
   environment.systemPackages = with pkgs; [
-    # Ferramentas de linha de comando.
     wget
     curl
     git
+    bluez
+    pkgs.kdePackages.bluedevil
+    bluez-tools
+    vscode
     btop
-    fastfetch
-
-    # Ferramentas gráficas.
+    cpu-x
+    brave
     gimp
     vlc
   ];
