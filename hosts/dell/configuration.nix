@@ -99,6 +99,29 @@
     brave
     gimp
     vlc
+    obs-studio
+    vesktop
+    zapfast
+    protonplus
+    telegram-desktop
+    mangohud
+    goverlay
+    heroic
+    lutris
+    obs-studio
+    inputs.app-manager.packages.x86_64-linux.default
+    gamescope
+    chatgpt
+    opencode-desktop
+    nixfmt
+    fluxer-bin
+    ananicy-rules-cachyos
+    qbittorrent
+    yt-dlp
+    unrar
+    unzip
+    tar
+    wine
   ];
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
   programs.firefox.enable = true;
@@ -110,6 +133,7 @@
     binfmt = true;
   };
 
+  #Instala a steam e abre a porta do firewall para o Remote Play e para o Source Dedicated Server hosting
   programs.steam = {
     enable = true; # Master switch, already covered in installation
     remotePlay.openFirewall = true; # For Steam Remote Play
@@ -132,7 +156,7 @@
     ];
   };
 
-  #N lembro oq esse treco faz
+  # Configura o Nix para usar um buffer de download maior, útil para downloads grandes.
 
   nix.settings = {
     download-buffer-size = 524288000; # 500 MiB
