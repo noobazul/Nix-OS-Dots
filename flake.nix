@@ -6,6 +6,7 @@
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
     app-manager.url = "github:kem-a/AppManager";
+    singularity-desktop.url = "github:mateoalfaro/singularity-flake";
     eac-service = {
       url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
       flake = false;
@@ -36,6 +37,7 @@
         specialArgs = { inherit inputs mods hosts; };
         system = "x86_64-linux";
         modules = [
+          inputs.singularity-desktop.nixosModules.default
           (hosts + "/dell/configuration.nix")
         ];
       };

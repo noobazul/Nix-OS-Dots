@@ -163,13 +163,67 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1793726008,
+        "narHash": "sha256-jQp1wKvbwWdLBASTXkSi/VYmDJ5AbBi1WvcMt9HWJC8=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "1d060086d60cb76a40cf37109f979d88a5bd6396",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "app-manager": "app-manager",
         "eac-service": "eac-service",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_3",
-        "nixpkgs-stable": "nixpkgs-stable"
+        "nixpkgs-stable": "nixpkgs-stable",
+        "singularity-desktop": "singularity-desktop"
+      }
+    },
+    "singularity-desktop": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4",
+        "singularity-desktop-src": "singularity-desktop-src"
+      },
+      "locked": {
+        "lastModified": 1793834855,
+        "narHash": "sha256-bSqzifAzhoJXBEl5lQ3mQakHWETX+UyaiZ5yhSJ8Gsw=",
+        "owner": "mateoalfaro",
+        "repo": "singularity-flake",
+        "rev": "e0c4ef6f2d6b910860e35f16ea62a50e0edf18c6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mateoalfaro",
+        "repo": "singularity-flake",
+        "type": "github"
+      }
+    },
+    "singularity-desktop-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793188703,
+        "narHash": "sha256-nHO3rzNMrfA5zKP+jfDOTsj3ZMzXI1TqeRIiS0hTsBg=",
+        "ref": "refs/heads/master",
+        "rev": "6427e9c4754325c99c98bfda2060008156b8e1de",
+        "revCount": 415,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
+      },
+      "original": {
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
       }
     }
   },

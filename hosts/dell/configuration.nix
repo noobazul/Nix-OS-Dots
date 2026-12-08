@@ -71,6 +71,8 @@
     power-profiles-daemon.enable = true;
   };
 
+  programs.singularity-desktop.enable = true;
+
   # Permite que serviços de áudio usem prioridades em tempo real.
   security.rtkit.enable = true;
 
@@ -101,6 +103,40 @@
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
   programs.firefox.enable = true;
   nixpkgs.config.allowUnfree = true;
+
+  #Rodar appimage no Nix
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
+  programs.steam = {
+    enable = true; # Master switch, already covered in installation
+    remotePlay.openFirewall = true; # For Steam Remote Play
+    dedicatedServer.openFirewall = true; # For Source Dedicated Server hosting
+    # Other general flags if available can be set here.
+  };
+
+  #Instalar o Gamemode para Games e Jogos
+
+  programs.gamemode.enable = true;
+
+  #Tacar o flatpak de forma duvidosa
+  services.flatpak.enable = true;
+  xdg.portal = {
+    enable = true;
+    wlr.enable = true;
+    extraPortals = [
+      pkgs.xdg-desktop-portal
+      pkgs.xdg-desktop-portal-gtk
+    ];
+  };
+
+  #N lembro oq esse treco faz
+
+  nix.settings = {
+    download-buffer-size = 524288000; # 500 MiB
+  };
 
   # Versão original da instalação; não altere durante atualizações do sistema.
   system.stateVersion = "26.11";
