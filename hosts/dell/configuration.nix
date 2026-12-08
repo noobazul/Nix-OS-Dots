@@ -12,21 +12,22 @@ in
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./eac.nix
     ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.initrd.availableKernelModules = [ "nvidia_drm" "nvidia_modeset" "nvidia" "nvidia_uvm" ];
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_xanmod_latest;
 
-#N lembro oq esse treco
+#N lembro oq esse treco faz
 
 nix.settings = {
   download-buffer-size = 524288000; # 500 MiB
 };
 
+#O nome ja diz oq faz
+nixpkgs.config.allowUnsupportedSystem = true;
 
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -59,9 +60,15 @@ nix.settings = {
   # Enable the X11 windowing system.
   services.xserver.enable = true;
 
-  # Tentativa possivelmente falha de instalar o gnome
- services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
+  # Tentativa possivelmente falha de instalar o kde
+  services.desktopManager.plasma6.enable = true;
+   services.displayManager.sddm = {
+    enable = true;
+
+    #Tentativa possivelmente bugada de instalar o wayland no sddm
+        wayland.enable = true;
+  };
+
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -97,7 +104,7 @@ nix.settings = {
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.efraim = {
     isNormalUser = true;
-    description = "efraim";
+    description = "efraimgds";
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
     #  thunderbird
@@ -136,13 +143,13 @@ hardware.nvidia = {
 };
 # Fix Hardware acceleration routing for browsers
 environment.variables = {
+    NIXOS_OZONE_WL = "1";
     MOZ_DISABLE_RDD_SANDBOX = "1";
     LIBVA_DRIVER_NAME = "nvidia";
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     NVD_BACKEND = "direct";
     EGL_PLATFORM = "wayland";
-    WLR_NO_HARDWARE_CURSORS = "1";
 };
 
 # Docker GPU Support
@@ -184,23 +191,30 @@ cpupower-gui
 cpufrequtils
 git
 protonplus
-zapzap
+zapfast
 heroic
 boxbuddy
 distrobox
-sunshine
 pcsx2
 obs-studio
 discord
 python314
-rpcs3
 python313
-gearlever
+chatgpt
+wget
+inputs.app-manager.packages.x86_64-linux.default
 yt-dlp
+telegram-desktop
 mangohud
 protontricks
 mangojuice
-mdadm
+qbittorrent
+lact
+gamescope
+ananicy-rules-cachyos
+fluxer-bin
+wine
+opencode-desktop
 #Nvidia
 libva-utils
 vdpauinfo
@@ -209,24 +223,25 @@ vulkan-validation-layers
 libvdpau-va-gl
 egl-wayland
 wgpu-utils
-gnome-tweaks
 mesa
 libglvnd
 nvitop
 libGL
 vulkan-loader
-vulkan-validation-layers
 nvidia-vaapi-driver
+pciutils
+mesa-demos
 ]
 ++ (with pkgs-stable; [
     wolfssl
+    rpcs3
   ]);
 
 #Zerotier
 services.zerotierone = {
   enable = true;
   joinNetworks = [
-    "154a350c86471335"
+    "8d1c312afa36fb9b"
   ];
 };
 
@@ -257,23 +272,37 @@ services.tailscale.enable = true;
     "flakes"
   ];
 
-  # Habilita suporte a mdadm
-  boot.swraid = {
-    enable = true;
-    mdadmConf = ''
-      ARRAY /dev/md0 metadata=1.2 UUID=f9fb0e97:43188e31:098d262f:7136fb48
-    '';
-  };
+  #Sunshine
 
-  # Monta automaticamente na inicialização
-  fileSystems."/home/efraim/Raid" = {
-    device = "/dev/md0";
-    fsType = "btrfs";
-    options = [ "defaults" "nofail" ];  # nofail: não trava o boot se falhar
-  };
+  services.sunshine = {
+  enable = true;
+  autoStart = true;
+  capSysAdmin = true; # Necessário para KMS/captura de tela no Wayland/X11
+  openFirewall = true; # Isso aqui já abre as portas automaticamente no firewall!
+};
 
 
+networking.firewall = {
+  enable = true;
+  trustedInterfaces = [ "zt+" ];
+  # Portas TCP necessárias para o Sunshine/Moonlight
+  allowedTCPPorts = [ 47984 47989 48010 ];
+  # Portas UDP necessárias para o streaming de vídeo e áudio
+  allowedUDPPorts = [ 47998 47999 48000 48002 48010 ];
+};
 
+# Montar automaticamente os SSDs de dados (sem impedir o boot se estiverem ausentes).
+fileSystems."/mnt/ssd-btrfs" = {
+  device = "/dev/disk/by-uuid/6a44298f-c45c-41db-af5f-4106aac481ee";
+  fsType = "btrfs";
+  options = [ "nofail" ];
+};
+
+fileSystems."/mnt/ssd-ext4" = {
+  device = "/dev/disk/by-uuid/0c743f6f-b22f-471e-aa37-b636c1914a5c";
+  fsType = "ext4";
+  options = [ "nofail" ];
+};
 
 #Montar o HD/SSD
 #fileSystems."/home/efraim/Jogos" = {

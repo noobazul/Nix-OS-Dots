@@ -4,16 +4,31 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
+    app-manager.url = "github:kem-a/AppManager";
+    eac-service = {
+      url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
+      flake = false;
+    };
   };
 
-
-  outputs = { self, nixpkgs, nixpkgs-stable, ... }@inputs:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixpkgs-stable,
+      ...
+    }@inputs:
+    let
+      mods = ./modules;
+      hosts = ./hosts;
+    in
     {
       nixosConfigurations.NixOS = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs;};
+        specialArgs = { inherit inputs mods hosts; };
         system = "x86_64-linux";
         modules = [
-          ./configuration.nix
+          (hosts + "/desktop/configuration.nix")
         ];
       };
     };
