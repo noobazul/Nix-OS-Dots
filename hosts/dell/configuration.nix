@@ -119,7 +119,6 @@
     yt-dlp
     unrar
     unzip
-    tar
     wine
   ];
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
