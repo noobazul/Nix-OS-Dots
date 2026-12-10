@@ -119,6 +119,7 @@
     yt-dlp
     unrar
     unzip
+    fcitx5
     wine
   ];
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
