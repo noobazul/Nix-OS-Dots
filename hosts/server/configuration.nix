@@ -15,7 +15,7 @@
 
   hardware.graphics = {
     enable = true;
-    extrapackages = with pkgs; [ intel-vaapi-driver ];
+    extraPackages = with pkgs; [ intel-vaapi-driver ];
   };
 
   services.openssh = {
