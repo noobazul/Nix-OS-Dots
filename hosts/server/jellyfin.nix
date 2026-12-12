@@ -7,7 +7,7 @@ services.jellyfin = {
 
   hardwareAcceleration = {
     enable = true;
-    type = vaapi;
+    type = "vaapi";
     device = "/dev/dri/renderD128";
   };
  };
