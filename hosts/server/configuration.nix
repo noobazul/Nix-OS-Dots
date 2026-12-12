@@ -13,6 +13,11 @@
   i18n.defaultLocale = "pt_BR.UTF-8";
   console.keyMap = "br-abnt2";
 
+  hardware.graphics = {
+    enable = true;
+    extrapackages = with pkgs; [ intel-vaapi-driver ];
+  };
+
   services.openssh = {
     enable = true;
     settings.PermitRootLogin = "prohibit-password";
