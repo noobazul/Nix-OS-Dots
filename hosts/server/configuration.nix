@@ -32,6 +32,11 @@
     packages = with pkgs; [
       git
       vim
+      btop
+      cpu-x
+      nano
+      curl
+      wget
     ];
   };
 
