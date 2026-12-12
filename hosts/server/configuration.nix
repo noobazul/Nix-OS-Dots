@@ -40,6 +40,15 @@
     ];
   };
 
+  environment.systemPackages = with pkgs; [
+    btop
+    cpu-x
+    git
+    curl
+    wget
+    nano
+  ];
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
