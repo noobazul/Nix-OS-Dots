@@ -1,15 +1,12 @@
-{ ..., pkgs, ... }:
-
 {
-services.jellyfin = {
-  enable = true;
-  openFirewall = true;
-
-  hardwareAcceleration = {
+  services.jellyfin = {
     enable = true;
-    type = "vaapi";
-    device = "/dev/dri/renderD128";
+    openFirewall = true;
+
+    hardwareAcceleration = {
+      enable = true;
+      type = "vaapi";
+      device = "/dev/dri/renderD128";
+    };
   };
- };
-}  
-  
+}
