@@ -1,0 +1,44 @@
+{ pkgs, ... }:
+
+{
+  imports = [ ./hardware-configuration.nix ];
+
+  networking = {
+    hostName = "server";
+    networkmanager.enable = true;
+    firewall.allowedTCPPorts = [ 22 ];
+  };
+
+  time.timeZone = "America/Maceio";
+  i18n.defaultLocale = "pt_BR.UTF-8";
+  console.keyMap = "br-abnt2";
+
+  services.openssh = {
+    enable = true;
+    settings.PermitRootLogin = "prohibit-password";
+  };
+
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIW49FH/zRZLNpbJLiEDpgkewlvFM+TguKOuMoFU3oy3 efraim@nixos"
+  ];
+
+  users.users.efraimgds = {
+    isNormalUser = true;
+    description = "Efraim Gomes dos Santos";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+    packages = with pkgs; [
+      git
+      vim
+    ];
+  };
+
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  system.stateVersion = "26.11";
+}

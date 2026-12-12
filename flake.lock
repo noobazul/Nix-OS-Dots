@@ -18,6 +18,27 @@
         "type": "github"
       }
     },
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796912355,
+        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "ref": "refs/heads/master",
+        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/nix-community/disko"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/nix-community/disko"
+      }
+    },
     "eac-service": {
       "flake": false,
       "locked": {
@@ -182,6 +203,7 @@
     "root": {
       "inputs": {
         "app-manager": "app-manager",
+        "disko": "disko",
         "eac-service": "eac-service",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_3",

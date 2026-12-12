@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    disko = {
+      url = "git+https://github.com/nix-community/disko?shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
     app-manager.url = "github:kem-a/AppManager";
     singularity-desktop.url = "github:mateoalfaro/singularity-flake";
@@ -39,6 +43,16 @@
         modules = [
           inputs.singularity-desktop.nixosModules.default
           (hosts + "/dell/configuration.nix")
+        ];
+      };
+
+      nixosConfigurations.Server = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs mods hosts; };
+        system = "x86_64-linux";
+        modules = [
+          inputs.disko.nixosModules.disko
+          (hosts + "/server/disk-config.nix")
+          (hosts + "/server/configuration.nix")
         ];
       };
     };
