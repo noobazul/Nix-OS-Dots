@@ -259,6 +259,7 @@ in
     ++ (with pkgs-stable; [
       wolfssl
       rpcs3
+      zed-editor
     ]);
 
   #Rodar appimage no Nix
