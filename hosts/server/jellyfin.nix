@@ -9,4 +9,11 @@
       device = "/dev/dri/renderD128";
     };
   };
+
+  users.users.jellyfin = {
+    isNormalUser = true;
+    description = "Jellyfin Media Server";
+    extraGroups = [ "media" ];
+  };
+
 }
