@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   services.sonarr = {
     enable = true;
@@ -7,5 +7,5 @@
 
   users.users.sonarr.extraGroups = [ "media" ];
 
-  systemd.services.sonarr.serviceConfig.UMask = "0002";
+  systemd.services.sonarr.serviceConfig.UMask = lib.mkForce "0002";
 }
