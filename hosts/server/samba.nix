@@ -20,16 +20,15 @@
         "force group" = "media";
         "create mask" = "0664";
         "directory mask" = "2775";
-
-        home = {
-          browseable = "yes";
-          "read only" = "no";
-          "valid users" = "efraimgds";
-          path = "/home/efraimgds";
-
-        };
+      };
+      home = {
+        browseable = "yes";
+        "read only" = "no";
+        "valid users" = "efraimgds";
+        path = "/home/efraimgds";
 
       };
+
     };
   };
 }
