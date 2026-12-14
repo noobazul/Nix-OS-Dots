@@ -33,6 +33,7 @@
         specialArgs = { inherit inputs mods hosts; };
         system = "x86_64-linux";
         modules = [
+          (mods + "/samba.nix")
           (hosts + "/desktop/configuration.nix")
         ];
       };
@@ -41,6 +42,7 @@
         specialArgs = { inherit inputs mods hosts; };
         system = "x86_64-linux";
         modules = [
+          (mods + "/samba.nix")
           inputs.singularity-desktop.nixosModules.default
           (hosts + "/dell/configuration.nix")
         ];
@@ -51,6 +53,7 @@
         system = "x86_64-linux";
         modules = [
           inputs.disko.nixosModules.disko
+          (mods + "/samba.nix")
           (hosts + "/server/disk-config.nix")
           (hosts + "/server/configuration.nix")
         ];

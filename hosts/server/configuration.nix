@@ -8,6 +8,7 @@
     ./qbittorrent.nix
     ./radarr.nix
     ./sonarr.nix
+    ./samba.nix
   ];
 
   networking = {
