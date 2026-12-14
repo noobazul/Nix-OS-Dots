@@ -95,6 +95,14 @@ in
     wayland.enable = true;
   };
 
+  #Instala o KDE Connect
+
+  programs.kdeconnect = {
+
+    enable = true;
+    openFirewall = true;
+
+  };
   # Configure console keymap
   console.keyMap = "br-abnt2";
 
@@ -239,6 +247,7 @@ in
       fluxer-bin
       wine
       opencode-desktop
+      kdePackages.krdc
       #Nvidia
       libva-utils
       vdpauinfo

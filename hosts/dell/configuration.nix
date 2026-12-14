@@ -86,6 +86,14 @@
     ];
     packages = [ pkgs.kdePackages.kate ];
   };
+
+  #Instala o Kde Connect
+
+  programs.kdeconnect = {
+    enable = true;
+    openFirewall = true;
+  };
+
   environment.systemPackages = with pkgs; [
     wget
     curl
@@ -121,6 +129,7 @@
     unzip
     fcitx5
     wine
+    kdePackages.krdc
   ];
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
   programs.firefox.enable = true;

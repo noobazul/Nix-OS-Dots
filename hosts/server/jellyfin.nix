@@ -1,3 +1,5 @@
+{ ... }:
+
 {
   services.jellyfin = {
     enable = true;
@@ -10,10 +12,5 @@
     };
   };
 
-  users.users.jellyfin = {
-    isNormalUser = true;
-    description = "Jellyfin Media Server";
-    extraGroups = [ "media" ];
-  };
-
+  users.users.jellyfin.extraGroups = [ "media" ];
 }

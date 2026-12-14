@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ./jellyfin.nix
+    ./media.nix
   ];
 
   networking = {
