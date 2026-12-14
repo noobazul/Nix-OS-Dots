@@ -4,6 +4,8 @@
   # Inclui as configurações detectadas para o hardware deste computador.
   imports = [ ./hardware-configuration.nix ];
 
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
+
   # Inicializa o sistema usando systemd-boot em modo EFI.
   boot.loader = {
     systemd-boot.enable = true;
