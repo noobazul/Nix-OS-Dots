@@ -6,6 +6,8 @@
     ./jellyfin.nix
     ./media.nix
     ./qbittorrent.nix
+    ./radarr.nix
+    ./sonarr.nix
   ];
 
   networking = {
