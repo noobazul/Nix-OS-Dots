@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   services.radarr = {
@@ -8,7 +8,7 @@
 
   users.users.radarr.extraGroups = [ "media" ];
 
-  systemd.services.radarr.serviceConfig.UMask = "0002";
+  systemd.services.radarr.serviceConfig.UMask = lib.mkForce "0002";
 
 }
 
