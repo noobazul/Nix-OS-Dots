@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ./jellyfin.nix
     ./media.nix
+    ./qbittorrent.nix
   ];
 
   networking = {
@@ -37,6 +38,7 @@
     extraGroups = [
       "networkmanager"
       "wheel"
+      "media"
     ];
     packages = with pkgs; [
       git
