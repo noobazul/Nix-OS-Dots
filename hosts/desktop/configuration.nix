@@ -18,6 +18,7 @@ in
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     (mods + "/eac.nix")
+    (mods + "/foreground-booster.nix")
   ];
 
   # Bootloader.
@@ -168,7 +169,7 @@ in
   #Drivers NVIDIA
   hardware.nvidia = {
     modesetting.enable = true;
-    powerManagement.enable = false;
+    powerManagement.enable = true;
     powerManagement.finegrained = false;
     open = true;
     nvidiaSettings = true;
@@ -183,11 +184,6 @@ in
     NVD_BACKEND = "direct";
   };
 
-  # Docker GPU Support
-  virtualisation.docker = {
-    enableNvidia = true;
-  };
-
   # Enable Container support
   hardware.nvidia-container-toolkit.enable = true;
 
@@ -196,8 +192,6 @@ in
     enable = true;
     enable32Bit = true;
   };
-
-  environment.sessionVariables.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
 
   #Cuda
   #nixpkgs.config.cudaSupport = true;
@@ -208,6 +202,8 @@ in
       pkgs.kdePackages.kate
       cpu-x
       vesktop
+      lutris
+      goverlay
       brave
       unrar
       xarchiver
@@ -243,9 +239,9 @@ in
       qbittorrent
       lact
       gamescope
-      ananicy-rules-cachyos
       fluxer-bin
       wine
+      epic-games-launcher
       opencode-desktop
       kdePackages.krdc
       #Nvidia
@@ -287,6 +283,14 @@ in
   #Instalar o Gamemode para Games e Jogos
 
   programs.gamemode.enable = true;
+
+  # Prioriza automaticamente processos em primeiro plano e aplica
+  # regras modernas de performance para jogos e aplicações interativas.
+  services.ananicy = {
+    enable = true;
+    package = pkgs.ananicy-cpp;
+    rulesProvider = pkgs.ananicy-rules-cachyos;
+  };
 
   #Tailscale
 

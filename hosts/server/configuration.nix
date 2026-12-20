@@ -6,7 +6,7 @@
     ./jellyfin.nix
     ./media.nix
     ./qbittorrent.nix
-    ./radarr.nix
+    #./radarr.nix
     ./sonarr.nix
     ./samba.nix
   ];
