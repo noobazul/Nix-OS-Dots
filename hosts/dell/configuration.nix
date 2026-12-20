@@ -4,7 +4,11 @@
   # Inclui as configurações detectadas para o hardware deste computador.
   imports = [ ./hardware-configuration.nix ];
 
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  boot.kernelPackages = pkgs.linuxPackages_6_18;
+
+  boot.kernelParams = [ "pcie_aspm=off" ];
+
+  boot.extraModprobeConfig = ''options ath9k nohwcrypt=1 ps_enable=0'';
 
   # Inicializa o sistema usando systemd-boot em modo EFI.
   boot.loader = {
@@ -98,6 +102,7 @@
 
   environment.systemPackages = with pkgs; [
     wget
+    epic-games-launcher
     curl
     git
     bluez
