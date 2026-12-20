@@ -60,6 +60,7 @@
     git
     curl
     wget
+    github-cli
     nano
   ];
 
