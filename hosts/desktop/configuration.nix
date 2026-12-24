@@ -223,7 +223,6 @@ in
       distrobox
       pcsx2
       obs-studio
-      inputs.drift.packages.${pkgs.stdenv.hostPlatform.system}.default
       discord
       vlc
       python314
@@ -246,7 +245,6 @@ in
       wine
       epic-games-launcher
       opencode-desktop
-      (pkgs.callPackage ../../pkgs/claude-desktop { })
       kdePackages.krdc
       gpu-screen-recorder-ui
       #Nvidia
