@@ -15,6 +15,11 @@
       url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
       flake = false;
     };
+    drift = {
+      url = "github:CutWire-Studios/Drift";
+      # Reuse the system nixpkgs instead of fetching a second copy.
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
