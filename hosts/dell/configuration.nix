@@ -8,7 +8,7 @@
 
   boot.kernelParams = [ "pcie_aspm=off" ];
 
-  boot.extraModprobeConfig = ''options ath9k nohwcrypt=1 ps_enable=0'';
+  boot.extraModprobeConfig = "options ath9k nohwcrypt=1 ps_enable=0";
 
   # Inicializa o sistema usando systemd-boot em modo EFI.
   boot.loader = {
@@ -30,7 +30,10 @@
   # Define o nome do computador e gerencia a conexão de rede.
   networking = {
     hostName = "Dell";
-    networkmanager.enable = true;
+    networkmanager = {
+      enable = true;
+      wifi.backend = "iwd";
+    };
   };
 
   hardware.bluetooth = {

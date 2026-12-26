@@ -200,6 +200,7 @@ in
     with pkgs;
     [
       pkgs.kdePackages.kate
+      kdePackages.filelight
       cpu-x
       vesktop
       lutris
@@ -214,11 +215,12 @@ in
       nwg-look
       cpupower-gui
       cpufrequtils
+      lmstudio
       git
       protonplus
       zapfast
       vscode
-      heroic
+      heroic-unwrapped
       boxbuddy
       distrobox
       pcsx2
@@ -230,7 +232,9 @@ in
       chatgpt
       wget
       inputs.app-manager.packages.x86_64-linux.default
+      inputs.drift.packages.${pkgs.stdenv.hostPlatform.system}.default
       yt-dlp
+      gparted
       telegram-desktop
       mangohud
       protontricks
@@ -247,6 +251,7 @@ in
       opencode-desktop
       kdePackages.krdc
       gpu-screen-recorder-ui
+      prismlauncher
       #Nvidia
       libva-utils
       vdpauinfo

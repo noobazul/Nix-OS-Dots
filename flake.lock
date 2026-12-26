@@ -39,6 +39,26 @@
         "url": "https://github.com/nix-community/disko"
       }
     },
+    "drift": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797998112,
+        "narHash": "sha256-K+0Ocs/cRcVSSfKQk8pkuY0AxDeYgi0oFUQ083+0suA=",
+        "owner": "CutWire-Studios",
+        "repo": "Drift",
+        "rev": "0a94bb42342c0ef592f0bb661009e45f50430547",
+        "type": "github"
+      },
+      "original": {
+        "owner": "CutWire-Studios",
+        "repo": "Drift",
+        "type": "github"
+      }
+    },
     "eac-service": {
       "flake": false,
       "locked": {
@@ -204,6 +224,7 @@
       "inputs": {
         "app-manager": "app-manager",
         "disko": "disko",
+        "drift": "drift",
         "eac-service": "eac-service",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_3",
