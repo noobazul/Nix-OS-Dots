@@ -47,8 +47,10 @@
         specialArgs = { inherit inputs mods hosts; };
         system = "x86_64-linux";
         modules = [
+          inputs.disko.nixosModules.disko
           (mods + "/samba.nix")
           inputs.singularity-desktop.nixosModules.default
+          (hosts + "/dell/disk-config.nix")
           (hosts + "/dell/configuration.nix")
         ];
       };
