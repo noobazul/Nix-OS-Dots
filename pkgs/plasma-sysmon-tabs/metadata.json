@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "efraim"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Monitor compacto de CPU/RAM/GPU com abas detalhadas",
+    "Icon": "utilities-system-monitor",
+    "Id": "org.efraim.sysmontabs",
+    "License": "MIT",
+    "Name": "System Monitor Tabs",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": [
+    "org.kde.plasma.systemmonitor"
+  ]
+}

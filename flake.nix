@@ -20,9 +20,14 @@
       # Reuse the system nixpkgs instead of fetching a second copy.
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    windows-11-kde-theme = {
-      url = "github:YohakuSama/Windows-11-KDE-Theme/v2.0.1";
+    home-manager = {
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
     };
   };
 
@@ -56,7 +61,6 @@
           inputs.singularity-desktop.nixosModules.default
           (hosts + "/dell/disk-config.nix")
           (hosts + "/dell/configuration.nix")
-          (mods + "/windows-modern.nix")
         ];
       };
 
@@ -70,5 +74,23 @@
           (hosts + "/server/configuration.nix")
         ];
       };
+
+      packages.x86_64-linux =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          screenshotHelper = pkgs.callPackage ./pkgs/kde-material-you-colors-screenshot-helper { };
+        in
+        {
+          kde-theme-hyprland = pkgs.callPackage ./pkgs/kde-theme-hyprland { };
+          kwin-hyprland-shortcuts = pkgs.callPackage ./pkgs/kwin-hyprland-shortcuts { };
+          kde-material-you-colors-screenshot-helper = screenshotHelper;
+          kde-dynamic-theme = pkgs.callPackage ./pkgs/kde-dynamic-theme {
+            kde-material-you-colors-screenshot-helper = screenshotHelper;
+          };
+          plasma-smart-video-wallpaper-reborn =
+            pkgs.callPackage ./pkgs/plasma-smart-video-wallpaper-reborn
+              { };
+          plasma-sysmon-tabs = pkgs.callPackage ./pkgs/plasma-sysmon-tabs { };
+        };
     };
 }

@@ -59,11 +59,7 @@
 
   # Fuso horário, idioma e mapa de teclas.
   time.timeZone = "America/Maceio";
-  i18n.defaultLocale = "pt_BR.UTF-8";
-  i18n.supportedLocales = [
-    "pt_BR.UTF-8/UTF-8"
-    "en_US.UTF-8/UTF-8"
-  ];
+  i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "br-abnt2";
 
   # Interface gráfica, tela de login, impressão e áudio.
@@ -93,7 +89,7 @@
     power-profiles-daemon.enable = true;
   };
 
-#  programs.singularity-desktop.enable = true;
+  programs.singularity-desktop.enable = true;
 
   # Permite que serviços de áudio usem prioridades em tempo real.
   security.rtkit.enable = true;
@@ -155,7 +151,6 @@
     unzip
     fcitx5
     wine
-    gpu-screen-recorder-ui
     kdePackages.krdc
   ];
 

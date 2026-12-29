@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="84" viewBox="0 0 200 84">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Background { color:#eff0f1; stop-color:#eff0f1; }
+      .ColorScheme-Text { color:#eff0f1; stop-color:#eff0f1; }
+    </style>
+  </defs>
+  <!-- Liquid Glass: frame de fundo mais translúcido e cantos R=20 -->
+  <g id="top" transform="translate(20,10)"><rect width="24" height="20" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background"/></g>
+  <g id="bottom" transform="translate(20,54)"><rect width="24" height="20" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background"/></g>
+  <g id="left" transform="translate(0,30)"><rect width="20" height="24" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background"/></g>
+  <g id="right" transform="translate(44,30)"><rect width="20" height="24" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background"/></g>
+  <g id="center" transform="translate(20,30)"><rect width="24" height="24" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background"/></g>
+  <path id="topleft" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background" d="M 0,30 H 20 V 10 C 8.955,10 0,18.955 0,30 Z"/>
+  <path id="topright" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background" d="M 44,10 V 30 H 64 C 64,18.955 55.045,10 44,10 Z"/>
+  <path id="bottomleft" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background" d="M 20,74 V 54 H 0 C 0,65.045 8.955,74 20,74 Z"/>
+  <path id="bottomright" style="fill:currentColor;fill-opacity:0.82" fill="currentColor" fill-opacity="0.82" class="ColorScheme-Background" d="M 44,74 V 54 H 64 C 64,65.045 55.045,74 44,74 Z"/>
+  <!-- máscara (mesma silhueta, deslocada em x=100) -->
+  <rect id="mask-top" x="120" y="10" width="24" height="20" fill="#000"/>
+  <rect id="mask-bottom" x="120" y="54" width="24" height="20" fill="#000"/>
+  <rect id="mask-left" x="100" y="30" width="20" height="24" fill="#000"/>
+  <rect id="mask-right" x="144" y="30" width="20" height="24" fill="#000"/>
+  <rect id="mask-center" x="120" y="30" width="24" height="24" fill="#000"/>
+  <path id="mask-topleft" fill="#000" d="M 100,30 H 120 V 10 C 108.955,10 100,18.955 100,30 Z"/>
+  <path id="mask-topright" fill="#000" d="M 144,10 V 30 H 164 C 164,18.955 155.045,10 144,10 Z"/>
+  <path id="mask-bottomleft" fill="#000" d="M 120,74 V 54 H 100 C 100,65.045 108.955,74 120,74 Z"/>
+  <path id="mask-bottomright" fill="#000" d="M 144,74 V 54 H 164 C 164,65.045 155.045,74 144,74 Z"/>
+  <!-- hints: margens de conteúdo (4px) e centro tileável -->
+  <rect id="hint-top-margin" x="14" y="10" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-bottom-margin" x="14" y="70" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-left-margin" x="0" y="40" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-right-margin" x="60" y="40" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-top-inset" x="14" y="10" width="4" height="0.000001" fill="#00ff00"/>
+  <rect id="hint-bottom-inset" x="14" y="74" width="4" height="0.000001" fill="#00ff00"/>
+  <rect id="hint-left-inset" x="0" y="40" width="0.000001" height="4" fill="#00ff00"/>
+  <rect id="hint-right-inset" x="64" y="40" width="0.000001" height="4" fill="#00ff00"/>
+  <rect id="hint-tile-center" x="0" y="0" width="5" height="5" fill="#ff6600"/>
+</svg>
