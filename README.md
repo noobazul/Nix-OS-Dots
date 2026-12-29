@@ -47,7 +47,6 @@ Flake_Nvidia/
 │   ├── plasma-smart-video-wallpaper-reborn/ # Plugin de wallpaper em vídeo
 │   ├── plasma-sysmon-tabs/      # Widget CPU/RAM/GPU compacto com popup em abas
 │   ├── kwin-hyprland-shortcuts/ # Script KWin de "mover janela e seguir workspace"
-│   └── claude-desktop/          # Pacote local auxiliar
 └── README.md
 ```
 
