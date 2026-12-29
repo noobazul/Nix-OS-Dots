@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "efraimgds@localhost",
+                "Name": "efraim"
+            }
+        ],
+        "Description": "Tema escuro translúcido inspirado no Hyprland (Catppuccin Mocha) para KDE Plasma 6",
+        "Id": "org.efraim.hyprlandmocha.desktop",
+        "License": "MIT",
+        "Name": "Hyprland Mocha",
+        "Version": "1.0.0"
+    }
+}

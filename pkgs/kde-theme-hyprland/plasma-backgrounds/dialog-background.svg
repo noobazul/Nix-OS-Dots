@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Background { color:#eff0f1; stop-color:#eff0f1; }
+      .ColorScheme-Text { color:#eff0f1; stop-color:#eff0f1; }
+    </style>
+  </defs>
+  <!-- frame de fundo (cantos arredondados R=14) -->
+  <g id="top" transform="translate(14,10)"><rect width="32" height="14" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background"/></g>
+  <g id="bottom" transform="translate(14,56)"><rect width="32" height="14" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background"/></g>
+  <g id="left" transform="translate(0,24)"><rect width="14" height="32" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background"/></g>
+  <g id="right" transform="translate(46,24)"><rect width="14" height="32" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background"/></g>
+  <g id="center" transform="translate(14,24)"><rect width="32" height="32" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background"/></g>
+  <path id="topleft" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 0,24 H 14 V 10 C 6.268,10 0,16.268 0,24 Z"/>
+  <path id="topright" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 46,10 V 24 H 60 C 60,16.268 52.268,10 46,10 Z"/>
+  <path id="bottomleft" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 14,70 V 56 H 0 C 0,63.732 6.268,70 14,70 Z"/>
+  <path id="bottomright" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 46,70 V 56 H 60 C 60,63.732 53.732,70 46,70 Z"/>
+  <!-- máscara (mesma silhueta, deslocada em x=100) -->
+  <rect id="mask-top" x="114" y="10" width="32" height="14" fill="#000"/>
+  <rect id="mask-bottom" x="114" y="56" width="32" height="14" fill="#000"/>
+  <rect id="mask-left" x="100" y="24" width="14" height="32" fill="#000"/>
+  <rect id="mask-right" x="146" y="24" width="14" height="32" fill="#000"/>
+  <rect id="mask-center" x="114" y="24" width="32" height="32" fill="#000"/>
+  <path id="mask-topleft" fill="#000" d="M 100,24 H 114 V 10 C 106.268,10 100,16.268 100,24 Z"/>
+  <path id="mask-topright" fill="#000" d="M 146,10 V 24 H 160 C 160,16.268 152.268,10 146,10 Z"/>
+  <path id="mask-bottomleft" fill="#000" d="M 114,70 V 56 H 100 C 100,63.732 106.268,70 114,70 Z"/>
+  <path id="mask-bottomright" fill="#000" d="M 146,70 V 56 H 160 C 160,63.732 153.732,70 146,70 Z"/>
+  <!-- hints: margens de conteúdo (4px) e centro tileável -->
+  <rect id="hint-top-margin" x="14" y="10" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-bottom-margin" x="14" y="66" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-left-margin" x="0" y="38" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-right-margin" x="56" y="38" width="4" height="4" fill="#ff00ff"/>
+  <rect id="hint-top-inset" x="14" y="10" width="4" height="0.000001" fill="#00ff00"/>
+  <rect id="hint-bottom-inset" x="14" y="70" width="4" height="0.000001" fill="#00ff00"/>
+  <rect id="hint-left-inset" x="0" y="38" width="0.000001" height="4" fill="#00ff00"/>
+  <rect id="hint-right-inset" x="60" y="38" width="0.000001" height="4" fill="#00ff00"/>
+  <rect id="hint-tile-center" x="0" y="0" width="5" height="5" fill="#ff6600"/>
+</svg>

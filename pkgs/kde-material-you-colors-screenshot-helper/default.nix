@@ -1,0 +1,67 @@
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  cmake,
+  ninja,
+  kdePackages,
+  qt6,
+}:
+
+# Helper do kde-material-you-colors que tira screenshot da janela do desktop
+# via org.kde.KWin.ScreenShot2 (permite extrair cores de wallpapers animados,
+# vídeos e slideshows, não só de imagens estáticas).
+stdenv.mkDerivation rec {
+  pname = "kde-material-you-colors-screenshot-helper";
+  version = "2.3.0";
+
+  src = fetchFromGitHub {
+    owner = "luisbocanegra";
+    repo = "kde-material-you-colors";
+    tag = "v${version}";
+    hash = "sha256-B0KlFbuiELrZnFoVZ7gBv5xZkd77DfpdXiHlSdQ1bgw=";
+  };
+
+  nativeBuildInputs = [
+    cmake
+    ninja
+    kdePackages.extra-cmake-modules
+  ];
+
+  buildInputs = [
+    qt6.qtbase
+  ];
+
+  # Não precisa wrapQtApps: o helper só usa QDBus/QImage, não abre janela.
+  dontWrapQtApps = true;
+
+  cmakeFlags = [
+    "-DINSTALL_PLASMOID=OFF"
+    "-DPACKAGE_PLASMOID=OFF"
+  ];
+
+  # O desktop file é o que autoriza o helper no KWin (interfaces D-Bus restritas).
+  postInstall = ''
+        mkdir -p $out/share/applications
+        cat > $out/share/applications/kde-material-you-colors-screenshot-helper.desktop <<EOF
+    [Desktop Entry]
+    Exec=$out/bin/kde-material-you-colors-screenshot-helper
+    Icon=spectacle
+    Name=Screenshot Helper
+    Comment=KDE Material You Colors desktop screenshot helper
+    Categories=Qt;KDE;Utility;
+    Type=Application
+    StartupNotify=false
+    X-KDE-AutostartScript=false
+    X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2
+    EOF
+  '';
+
+  meta = {
+    description = "Screenshot helper para kde-material-you-colors";
+    homepage = "https://github.com/luisbocanegra/kde-material-you-colors";
+    license = lib.licenses.gpl3Only;
+    platforms = lib.platforms.linux;
+    mainProgram = "kde-material-you-colors-screenshot-helper";
+  };
+}

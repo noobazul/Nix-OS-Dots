@@ -1,0 +1,20 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "efraimgds@localhost",
+        "Name": "efraim"
+      }
+    ],
+    "Description": "Atalhos estilo Hyprland: mover janela para outro workspace e acompanhar",
+    "Id": "hyprlandshortcuts",
+    "License": "MIT",
+    "Name": "Hyprland Shortcuts",
+    "Version": "1.0.0"
+  },
+  "X-KDE-PluginKeyword": "hyprlandshortcuts",
+  "X-Plasma-API": "declarativescript",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-MainScript": "ui/main.qml"
+}
