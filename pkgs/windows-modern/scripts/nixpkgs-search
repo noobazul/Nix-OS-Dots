@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Busca rápida de pacotes do nixpkgs em índice local (gerado por `nix search nixpkgs`).
+# Saída: até 8 linhas TSV  attr\tpname\tversion\tdescription
+# Uso: nixpkgs-search [TERMO | --refresh]
+set -euo pipefail
+
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/nixpkgs-search"
+INDEX="$CACHE/index.tsv"
+LIMIT=8
+query="${1:-}"
+
+find_python() {
+    if command -v python3 >/dev/null 2>&1; then
+        command -v python3
+    elif [ -x "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3" ]; then
+        echo "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3"
+    else
+        echo "python3 não encontrado para gerar o índice" >&2
+        return 1
+    fi
+}
+
+refresh() {
+    local py json
+    py="$(find_python)"
+    mkdir -p "$CACHE"
+    json="$(mktemp "$CACHE/nixpkgs.XXXXXX.json")"
+    trap 'rm -f "$json"' EXIT
+    nix search nixpkgs --json "" > "$json"
+    "$py" - "$json" "$INDEX" <<'PY'
+import json, re, sys
+src, dst = sys.argv[1], sys.argv[2]
+with open(src, encoding="utf-8") as f:
+    data = json.load(f)
+with open(dst, "w", encoding="utf-8") as out:
+    for key, val in sorted(data.items()):
+        attr = key.replace("legacyPackages.x86_64-linux.", "", 1)
+        pname = val.get("pname", "")
+        version = val.get("version", "")
+        desc = re.sub(r"[\t\r\n]+", " ", val.get("description", "") or "").strip()
+        out.write(f"{attr}\t{pname}\t{version}\t{desc}\n")
+PY
+}
+
+if [[ "$query" == "--refresh" ]]; then
+    refresh
+    echo "Índice atualizado: $(wc -l < "$INDEX") pacotes"
+    exit 0
+fi
+
+if [[ ! -s "$INDEX" ]]; then
+    refresh
+fi
+
+if [[ ${#query} -lt 2 ]]; then
+    echo "NONE"
+    exit 0
+fi
+
+matches="$(set +o pipefail; { grep -i -F -- "$query" "$INDEX" || true; } \
+  | awk -F'\t' -v q="${query,,}" '
+    {
+      attr = tolower($1); sub(/^.*\./, "", attr);
+      pname = tolower($2);
+      if (pname == q || attr == q) score = 0;
+      else if (pname ~ "^" q || attr ~ "^" q) score = 1;
+      else if ($1 ~ q || $2 ~ q) score = 2;
+      else score = 3;
+      printf "%d\t%d\t%s\n", score, length($1), $0;
+    }' \
+  | sort -t$'\t' -k1,1n -k2,2n \
+  | head -n "$LIMIT" \
+  | cut -f3- || true)"
+
+if [[ -z "$matches" ]]; then
+    echo "NONE"
+else
+    printf '%s\n' "$matches"
+fi

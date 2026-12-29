@@ -1,0 +1,468 @@
+--- a/contents/ui/pages/SearchPage.qml
++++ b/contents/ui/pages/SearchPage.qml
+@@ -13,6 +13,7 @@
+ import QtQuick.Layouts
+ 
+ import org.kde.plasma.components as PlasmaComponents3
++import org.kde.plasma.plasma5support as Plasma5Support
+ import org.kde.kirigami as Kirigami
+ import org.kde.kitemmodels as KItemModels
+ import org.kde.milou as Milou
+@@ -36,6 +37,331 @@
+     property var appLookup: null
+     property var favoritesModel: null
+     property var appsModel: null
++
++    // ── Nixpkgs search integrated in the taskbar Search (copy-only) ──
++    property bool nixMode: false
++    property bool nixBusy: false
++    property bool nixDismissedForQuery: false
++    property string nixLastQuery: ""
++    property string nixStatus: ""
++    property string nixCopiedLabel: ""
++    property string nixActiveSource: ""
++    property int nixQuerySeq: 0
++    property var nixResults: []
++    property string nixDetailsAttr: ""
++    property string nixDetailsActiveSource: ""
++    property bool nixDetailsBusy: false
++    property string nixDetailsStatus: ""
++    property var nixDetailsData: ({
++        pkg: { attr: "", pname: "", version: "", description: "" },
++        homepage: [], licenses: [], maintainers: [], outputs: [],
++        programs: [], modules: [], options: [], note: "",
++        position: "", depcount: ""
++    })
++
++    function nixShellQuote(s) {
++        return "'" + String(s).replace(/'/g, "'\\''") + "'";
++    }
++
++    function nixPrefixQuery(text) {
++        return /^nix[:\s]/i.test(String(text || "").trim());
++    }
++
++    function nixQueryFromText(text) {
++        const t = String(text || "").trim();
++        const m = /^nix[:\s]+(.*)$/i.exec(t);
++        return m ? m[1].trim() : t;
++    }
++
++    function nixParseOutput(text) {
++        const lines = String(text || "").split("\n");
++        const parsed = [];
++        for (let i = 0; i < lines.length; ++i) {
++            const line = lines[i].replace(/\r$/, "");
++            if (!line)
++                continue;
++            if (line === "NONE") {
++                searchPage.nixStatus = "Nenhum pacote encontrado para \"" + searchPage.nixLastQuery + "\"";
++                continue;
++            }
++            const cols = line.split("\t");
++            if (cols.length < 2)
++                continue;
++            parsed.push({
++                attr: cols[0],
++                pname: cols[1] || cols[0],
++                version: cols[2] || "",
++                description: cols[3] || ""
++            });
++        }
++        if (parsed.length > 0) {
++            searchPage.nixResults = parsed;
++            searchPage.nixStatus = "";
++        }
++        return parsed.length > 0;
++    }
++
++    function nixRequest(query) {
++        const trimmed = String(query || "").trim();
++        searchPage.nixLastQuery = trimmed;
++        searchPage.nixCopiedLabel = "";
++        searchPage.nixResults = [];
++        nixDebounceTimer.stop();
++        if (trimmed.length < 2) {
++            nixQuerySource.connectedSources = [];
++            searchPage.nixActiveSource = "";
++            searchPage.nixBusy = false;
++            searchPage.nixStatus = "Digite o nome de um pacote (ex.: nix firefox, nix neovim)";
++            return;
++        }
++        searchPage.nixBusy = true;
++        searchPage.nixStatus = "Buscando no nixpkgs…";
++        nixDebounceTimer.restart();
++    }
++
++    function nixExecute() {
++        const cmd = "/home/efraimgds/.local/bin/nixpkgs-search " + searchPage.nixShellQuote(searchPage.nixLastQuery);
++        searchPage.nixQuerySeq++;
++        const source = cmd + " #wmNix" + searchPage.nixQuerySeq;
++        searchPage.nixActiveSource = source;
++        nixQuerySource.connectedSources = [source];
++        nixBusyTimeout.restart();
++    }
++
++    function nixCopy(command, label) {
++        const cmd = "/home/efraimgds/.local/bin/nixpkgs-copy "
++            + searchPage.nixShellQuote(command) + " #wmNixCopy" + (++searchPage.nixQuerySeq);
++        nixCopySource.connectedSources = [cmd];
++        searchPage.nixCopiedLabel = label;
++        nixCopiedTimer.restart();
++    }
++
++    function nixSiteUrl(attr) {
++        return "https://search.nixos.org/packages?channel=26.11&query="
++            + encodeURIComponent(attr) + "#show=" + encodeURIComponent(attr);
++    }
++
++    function nixOptionsUrl(moduleName) {
++        return "https://search.nixos.org/options?channel=26.11&query="
++            + encodeURIComponent(moduleName);
++    }
++
++    function nixGithubUrl(position) {
++        if (!position)
++            return "";
++        const parts = String(position).split(":");
++        const path = parts[0].replace(/^\//, "");
++        const line = parts[1] ? "#L" + parts[1] : "";
++        return "https://github.com/NixOS/nixpkgs/blob/6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957/"
++            + path + line;
++    }
++
++    function nixOpenUrl(url) {
++        if (!url)
++            return;
++        const cmd = "/home/efraimgds/.local/bin/nixpkgs-open "
++            + searchPage.nixShellQuote(url) + " #wmNixOpen" + (++searchPage.nixQuerySeq);
++        nixOpenSource.connectedSources = [cmd];
++    }
++
++    function nixHideDetails() {
++        nixDetailsDebounceTimer.stop();
++        nixDetailsTimeout.stop();
++        nixDetailsSource.connectedSources = [];
++        searchPage.nixDetailsActiveSource = "";
++        searchPage.nixDetailsAttr = "";
++        searchPage.nixDetailsBusy = false;
++        searchPage.nixDetailsStatus = "";
++    }
++
++    function nixShowDetails(attr) {
++        if (!attr)
++            return;
++        searchPage.nixDetailsAttr = attr;
++        searchPage.nixDetailsBusy = true;
++        searchPage.nixDetailsStatus = "Carregando detalhes e opções de " + attr + "…";
++        searchPage.nixDetailsData = ({
++            pkg: { attr: attr, pname: "", version: "", description: "" },
++            homepage: [], licenses: [], maintainers: [], outputs: [],
++            programs: [], modules: [], options: [], note: "",
++            position: "", depcount: ""
++        });
++        nixDetailsDebounceTimer.restart();
++    }
++
++    function nixExecuteDetails() {
++        const cmd = "/home/efraimgds/.local/bin/nixpkgs-details "
++            + searchPage.nixShellQuote(searchPage.nixDetailsAttr)
++            + " #wmNixDetails" + (++searchPage.nixQuerySeq);
++        searchPage.nixDetailsActiveSource = cmd;
++        nixDetailsSource.connectedSources = [cmd];
++        nixDetailsTimeout.restart();
++    }
++
++    function nixParseDetails(text) {
++        const out = {
++            pkg: { attr: searchPage.nixDetailsAttr, pname: "", version: "", description: "" },
++            homepage: [], licenses: [], maintainers: [], outputs: [],
++            programs: [], modules: [], options: [], note: "",
++            position: "", depcount: ""
++        };
++        const lines = String(text || "").split("\n");
++        for (let i = 0; i < lines.length; ++i) {
++            const line = lines[i].replace(/\r$/, "");
++            if (!line)
++                continue;
++            const c = line.split("\t");
++            const kind = c[0];
++            if (kind === "ERROR") {
++                out.note = c[1] || "Não foi possível carregar os detalhes";
++            } else if (kind === "PKG") {
++                out.pkg = {
++                    attr: c[1] || out.pkg.attr,
++                    pname: c[2] || "",
++                    version: c[3] || "",
++                    description: c[4] || ""
++                };
++            } else if (kind === "LONGDESC" && c[1]) {
++                out.pkg.description = c[1];
++            } else if (kind === "HOMEPAGE" && c[1]) {
++                out.homepage.push(c[1]);
++            } else if (kind === "LICENSE" && c[1]) {
++                out.licenses.push(c[1] + (c[2] ? " — " + c[2] : ""));
++            } else if (kind === "MAINTAINER" && c[1]) {
++                out.maintainers.push(c[1]);
++            } else if (kind === "OUTPUT" && c[1]) {
++                out.outputs.push(c[1]);
++            } else if (kind === "PROGRAM" && c[1]) {
++                out.programs.push(c[1]);
++            } else if (kind === "MODULE" && c[1]) {
++                out.modules.push(c[1]);
++            } else if (kind === "POSITION" && c[1]) {
++                out.position = c[1];
++            } else if (kind === "DEPCOUNT" && c[1]) {
++                out.depcount = c[1];
++            } else if (kind === "NOTE" && c[1]) {
++                out.note = c[1];
++            } else if (kind === "OPTION" && c[1]) {
++                out.options.push({
++                    name: c[1], type: c[2] || "", def: c[3] || "",
++                    example: c[4] || "", description: c[5] || ""
++                });
++            }
++        }
++        searchPage.nixDetailsData = out;
++        searchPage.nixDetailsBusy = false;
++        nixDetailsTimeout.stop();
++    }
++
++    function setNixMode(enabled) {
++        if (searchPage.nixMode === enabled)
++            return;
++        searchPage.nixMode = enabled;
++        if (!enabled) {
++            searchPage.nixHideDetails();
++            nixDebounceTimer.stop();
++            nixBusyTimeout.stop();
++            nixQuerySource.connectedSources = [];
++            searchPage.nixActiveSource = "";
++            searchPage.nixBusy = false;
++        }
++    }
++
++    Timer {
++        id: nixDebounceTimer
++        interval: 180
++        repeat: false
++        onTriggered: searchPage.nixExecute()
++    }
++
++    Timer {
++        id: nixBusyTimeout
++        interval: 4000
++        repeat: false
++        onTriggered: {
++            searchPage.nixBusy = false;
++            if (searchPage.nixResults.length === 0 && searchPage.nixStatus.indexOf("Buscando") === 0)
++                searchPage.nixStatus = "Sem resposta do índice — rode ~/.local/bin/nixpkgs-search --refresh";
++        }
++    }
++
++    Timer {
++        id: nixCopiedTimer
++        interval: 2500
++        repeat: false
++        onTriggered: searchPage.nixCopiedLabel = ""
++    }
++
++    Timer {
++        id: nixDetailsDebounceTimer
++        interval: 120
++        repeat: false
++        onTriggered: searchPage.nixExecuteDetails()
++    }
++
++    Timer {
++        id: nixDetailsTimeout
++        interval: 8000
++        repeat: false
++        onTriggered: {
++            searchPage.nixDetailsBusy = false;
++            searchPage.nixDetailsStatus = "Sem resposta do site do Nix — tente novamente";
++        }
++    }
++
++    Plasma5Support.DataSource {
++        id: nixQuerySource
++        engine: "executable"
++        connectedSources: []
++        onNewData: (sourceName, data) => {
++            if (sourceName !== searchPage.nixActiveSource)
++                return;
++            const text = data && data.stdout !== undefined ? data.stdout
++                : (data && data.result !== undefined ? data.result : undefined);
++            if (text !== undefined && searchPage.nixParseOutput(text)) {
++                searchPage.nixBusy = false;
++                nixBusyTimeout.stop();
++            }
++            if (data && data.exitCode !== undefined) {
++                searchPage.nixBusy = false;
++                nixBusyTimeout.stop();
++                if (Number(data.exitCode) !== 0 && searchPage.nixResults.length === 0)
++                    searchPage.nixStatus = "Erro ao consultar o índice (código " + data.exitCode
++                        + ") — rode ~/.local/bin/nixpkgs-search --refresh";
++            }
++        }
++    }
++
++    Plasma5Support.DataSource {
++        id: nixDetailsSource
++        engine: "executable"
++        connectedSources: []
++        onNewData: (sourceName, data) => {
++            if (sourceName !== searchPage.nixDetailsActiveSource)
++                return;
++            const text = data && data.stdout !== undefined ? data.stdout
++                : (data && data.result !== undefined ? data.result : undefined);
++            if (text !== undefined)
++                searchPage.nixParseDetails(text);
++            if (data && data.exitCode !== undefined) {
++                searchPage.nixDetailsBusy = false;
++                nixDetailsTimeout.stop();
++            }
++        }
++    }
++
++    Plasma5Support.DataSource {
++        id: nixCopySource
++        engine: "executable"
++        connectedSources: []
++    }
++
++    Plasma5Support.DataSource {
++        id: nixOpenSource
++        engine: "executable"
++        connectedSources: []
++    }
++
+     HoverHandler { id: searchViewportHover }
+ 
+     readonly property bool isDark: ColorType.isDark(Kirigami.Theme.backgroundColor)
+@@ -239,7 +565,7 @@
+         };
+     }
+ 
+-    readonly property bool showPreviewPane: resultsView.count > 0 && width >= 620 && currentResultData !== null
++    readonly property bool showPreviewPane: !searchPage.nixMode && resultsView.count > 0 && width >= 620 && currentResultData !== null
+ 
+     function triggerPreviewAction(action, anchorItem) {
+         if (!action)
+@@ -329,6 +655,18 @@
+                 emptyStateSettleTimer.restart();
+             else
+                 emptyStateSettleTimer.stop();
++
++            // Nixpkgs: auto-activate on "nix:" / "nix " prefix, or keep the
++            // explicit Nixpkgs filter selected while that mode is active.
++            const autoNix = searchPage.nixPrefixQuery(resultsView.queryString);
++            if (!autoNix)
++                searchPage.nixDismissedForQuery = false;
++            if (autoNix && !searchPage.nixDismissedForQuery) {
++                searchPage.setNixMode(true);
++                searchPage.nixRequest(searchPage.nixQueryFromText(resultsView.queryString));
++            } else if (searchPage.nixMode) {
++                searchPage.setNixMode(false);
++            }
+         }
+         function onCountChanged() {
+             if (resultsView.count > 0) {
+@@ -390,6 +728,14 @@
+     }
+ 
+     function activateFilter(runner) {
++        if (runner === "__nixpkgs__") {
++            searchPage.nixDismissedForQuery = false;
++            searchPage.setNixMode(true);
++            searchPage.nixRequest(searchPage.nixQueryFromText(resultsView.queryString));
++            return;
++        }
++        searchPage.nixDismissedForQuery = true;
++        searchPage.setNixMode(false);
+         if (resultsView.singleRunner === runner) return;
+         const query = resultsView.queryString;
+         resultsView.singleRunner = runner;
+@@ -410,6 +756,8 @@
+     function navigateDown() { moveSelection(1); }
+ 
+     function activateCurrent() {
++        if (searchPage.nixMode)
++            return;
+         const row = resultsView.currentIndex;
+         if (!rowSelectable(row)) return;
+         // Do not queue an unrelated first result if the custom delegate
+@@ -443,13 +791,16 @@
+                 { label: i18n("Apps"),     runner: "krunner_services" },
+                 { label: i18n("Files"),    runner: "baloosearch" },
+                 { label: i18n("Settings"), runner: "krunner_systemsettings" },
+-                { label: i18n("Actions"),  runner: "krunner_powerdevil" }
++                { label: i18n("Actions"),  runner: "krunner_powerdevil" },
++                { label: "Nixpkgs",       runner: "__nixpkgs__" }
+             ]
+             delegate: Rectangle {
+                 id: filterPill
+                 required property var modelData
+ 
+-                readonly property bool active: resultsView.singleRunner === modelData.runner
++                readonly property bool active: modelData.runner === "__nixpkgs__"
++                    ? searchPage.nixMode
++                    : (!searchPage.nixMode && resultsView.singleRunner === modelData.runner)
+                 readonly property bool dark: ColorType.isDark(Kirigami.Theme.backgroundColor)
+                 readonly property color pillAccent: ColorType.accentForSurface(
+                     ColorType.shellAccentSource(Kirigami.Theme.focusColor, Kirigami.Theme.highlightColor),
+@@ -537,6 +888,7 @@
+             Milou.ResultsView {
+                 id: resultsView
+                 anchors.fill: parent
++                visible: !searchPage.nixMode
+                 clip: true
+                 highlight: null
+                 // queryField is left null — we drive queryString explicitly from
+@@ -839,6 +1191,36 @@
+                     }
+                 }
+             }
++
++            NixpkgsResults {
++                id: nixpkgsResults
++                anchors.fill: parent
++                visible: searchPage.nixMode && searchPage.nixDetailsAttr.length === 0
++                results: searchPage.nixResults
++                busy: searchPage.nixBusy
++                statusMessage: searchPage.nixStatus
++                copiedLabel: searchPage.nixCopiedLabel
++                queryText: searchPage.nixLastQuery
++                onCopyRequested: (command, label) => searchPage.nixCopy(command, label)
++                onDetailsRequested: attr => searchPage.nixShowDetails(attr)
++                onOpenUrlRequested: url => searchPage.nixOpenUrl(url)
++            }
++
++            NixDetailsView {
++                id: nixDetailsView
++                anchors.fill: parent
++                visible: searchPage.nixMode && searchPage.nixDetailsAttr.length > 0
++                attr: searchPage.nixDetailsAttr
++                busy: searchPage.nixDetailsBusy
++                statusMessage: searchPage.nixDetailsStatus
++                details: searchPage.nixDetailsData
++                siteUrl: searchPage.nixSiteUrl(searchPage.nixDetailsAttr)
++                githubUrl: searchPage.nixGithubUrl(searchPage.nixDetailsData.position)
++                copiedLabel: searchPage.nixCopiedLabel
++                onBackRequested: searchPage.nixHideDetails()
++                onCopyRequested: (command, label) => searchPage.nixCopy(command, label)
++                onOpenUrlRequested: url => searchPage.nixOpenUrl(url)
++            }
+         }
+ 
+         // ── Right column: Windows 11 26H2 result preview & actions card ──
+@@ -1095,7 +1477,8 @@
+         objectName: "wmStartSearchNoResults"
+         anchors.centerIn: resultsSplitLayout
+         width: Math.max(0, resultsSplitLayout.width - 32)
+-        visible: searchPage.emptyStateReady && resultsView.count === 0 && resultsView.queryString.trim().length > 0
++        visible: searchPage.emptyStateReady && !searchPage.nixMode
++            && resultsView.count === 0 && resultsView.queryString.trim().length > 0
+         text: i18n("No results found for \"%1\"", resultsView.queryString.trim())
+         textFormat: Text.PlainText
+         wrapMode: Text.Wrap

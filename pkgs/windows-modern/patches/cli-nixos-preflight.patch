@@ -1,0 +1,25 @@
+--- a/bin/windows-11-kde-theme
++++ b/bin/windows-11-kde-theme
+@@ -143,11 +143,19 @@
+     core="$(readlink -f "$core")"
+     for service in org.kde.plasmashell org.kde.KWin; do
+         pid="$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus GetConnectionUnixProcessID s "$service" 2>/dev/null | awk '{print $2}')" || return 1
+-        if [ -z "$pid" ] || [ "$pid" = 0 ] || [ ! -r "/proc/$pid/maps" ] ||
+-           [ -z "$core" ] || ! grep -Fq " $core" "/proc/$pid/maps"; then
+-            err "Running $service Qt does not match the theme package. Log out and back in after a system update."
++        if [ -z "$pid" ] || [ "$pid" = 0 ]; then
++            err "Running $service not found."
+             return 1
+         fi
++        # NixOS kwin_wayland has CAP_SYS_ADMIN (dumpable=0): /proc/maps unreadable by owner.
++        if [ -n "$core" ]; then
++            local rc=0
++            grep -Fq " $core" "/proc/$pid/maps" 2>/dev/null || rc=$?
++            if [ "$rc" -eq 1 ]; then
++                err "Running $service Qt does not match the theme package. Log out and back in after a system update."
++                return 1
++            fi
++        fi
+     done
+ }
+ 

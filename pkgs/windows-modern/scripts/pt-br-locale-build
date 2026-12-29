@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Compila os locales pt_BR.UTF-8 e en_US.UTF-8 no diretório do usuário,
+# sem exigir root (o /nix/store é somente-leitura no NixOS).
+# Uso: pt-br-locale-build
+set -euo pipefail
+
+DEST="$HOME/.local/share/locale"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/pt-br-locale.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+
+LOCALEDEF="${LOCALEDEF:-$(command -v localedef || true)}"
+if [ -z "$LOCALEDEF" ]; then
+    echo "localedef não encontrado no PATH" >&2
+    exit 1
+fi
+
+# O localedef do NixOS tem o caminho do seu próprio glibc gravado no binário;
+# usamos esse caminho para o --prefix e para localizar share/i18n.
+LOCALEDEF_REAL="$(readlink -f "$LOCALEDEF")"
+GLIBC_LOCALE_DIR="$(grep -aoE '/nix/store/[a-z0-9]+-glibc-[0-9.]+-[0-9]+/lib/locale' "$LOCALEDEF_REAL" | head -1 || true)"
+if [ -z "$GLIBC_LOCALE_DIR" ]; then
+    echo "Não foi possível identificar o glibc usado por $LOCALEDEF_REAL" >&2
+    exit 1
+fi
+GLIBC_STORE="$(dirname "$(dirname "$GLIBC_LOCALE_DIR")")"
+I18N="${GLIBC_STORE}/share/i18n"
+GLIBC_DIR="${GLIBC_STORE}/lib"
+if [ ! -f "$I18N/locales/pt_BR" ] || [ ! -f "$I18N/charmaps/UTF-8.gz" ]; then
+    echo "Fontes de locale não encontradas em $I18N" >&2
+    exit 1
+fi
+
+mkdir -p "$WORK/i18n/locales" "$WORK/i18n/charmaps" "$WORK/prefix$GLIBC_DIR/locale"
+cp "$I18N/locales/pt_BR" "$I18N/locales/en_US" "$WORK/i18n/locales/"
+gzip -dc "$I18N/charmaps/UTF-8.gz" > "$WORK/i18n/charmaps/UTF-8"
+
+for loc in pt_BR en_US; do
+    LC_ALL=C I18NPATH="$WORK/i18n" "$LOCALEDEF" \
+        --prefix="$WORK/prefix" --no-archive -i "$loc" -f UTF-8 "$loc.UTF-8"
+done
+
+mkdir -p "$DEST"
+cp -a "$WORK/prefix$GLIBC_DIR/locale/pt_BR.utf8" "$DEST/"
+cp -a "$WORK/prefix$GLIBC_DIR/locale/en_US.utf8" "$DEST/"
+
+echo "Locales instalados em $DEST:"
+LOCPATH="$DEST" locale -a
