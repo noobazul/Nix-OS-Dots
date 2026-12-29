@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Abre uma URL no navegador padrão a partir do Plasma (não instala nada).
+# Uso: nixpkgs-open <url>
+set -euo pipefail
+url="${1:-}"
+[ -n "$url" ] || exit 0
+case "$url" in
+    https://*|http://*) ;;
+    *) exit 0 ;;
+esac
+exec xdg-open "$url" >/dev/null 2>&1

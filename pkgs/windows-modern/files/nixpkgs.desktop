@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=Plasma/Runner
+Name=Pacotes Nixpkgs
+Comment=Pesquisa de pacotes nixpkgs; copia comandos e abre detalhes, sem instalar
+Icon=nix-snowflake
+X-KDE-PluginInfo-Name=nixpkgs
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=org.kde.runners.nixpkgs
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Match-Regex=^nix[:[:space:]]+(.*)$
+X-Plasma-Runner-Min-Letter-Count=2

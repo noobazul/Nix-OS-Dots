@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Runner D-Bus (org.kde.krunner1) para pesquisar pacotes nixpkgs no KRunner.
+
+Apenas consulta o índice local e copia comandos/nomes ou abre páginas do site
+do Nix. Nunca instala nem executa pacotes.
+"""
+import os
+import re
+import subprocess
+import urllib.parse
+
+import dbus
+import dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+
+BIN = os.environ.get("NIXPKGS_HELPERS_DIR", os.path.expanduser("~/.local/bin"))
+SEARCH = os.path.join(BIN, "nixpkgs-search")
+COPY = os.path.join(BIN, "nixpkgs-copy")
+OPEN = os.path.join(BIN, "nixpkgs-open")
+DETAILS = os.path.join(BIN, "nixpkgs-details")
+CHANNEL = os.environ.get("NIXPKGS_SEARCH_CHANNEL", "26.11")
+SERVICE = "org.kde.runners.nixpkgs"
+ICON = "nix-snowflake"
+CATEGORY = "Pacotes Nixpkgs"
+PREFIX = "nixpkgs:"
+
+ACTIONS = [
+    ("copy-shell", "Copiar comando nix-shell -p", "utilities-terminal"),
+    ("copy-pkgs", "Copiar pkgs.<atributo>", "edit-copy"),
+    ("copy-attr", "Copiar nome do atributo", "edit-copy"),
+    ("open-site", "Abrir página no site do Nix", "internet-web-browser"),
+    ("copy-details", "Copiar detalhes e opções", "document-info"),
+]
+ACTION_IDS = [a[0] for a in ACTIONS]
+
+
+def run_helper(path, *args, timeout=8):
+    try:
+        return subprocess.run(
+            [path, *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def site_url(attr):
+    q = urllib.parse.quote(attr, safe="")
+    return (
+        f"https://search.nixos.org/packages?channel={CHANNEL}"
+        f"&query={q}#show={q}"
+    )
+
+
+class NixpkgsRunner(dbus.service.Object):
+    def __init__(self, bus):
+        super().__init__(bus, "/runner")
+
+    @dbus.service.method("org.kde.krunner1", out_signature="a{sv}")
+    def Config(self):
+        return {
+            "MatchRegex": dbus.String(r"^[nN][iI][xX][:\s]+(.*)$"),
+            "MinLetterCount": dbus.Int32(2),
+            "TriggerWords": dbus.Array([], signature="s"),
+        }
+
+    @dbus.service.method("org.kde.krunner1", out_signature="a(sss)")
+    def Actions(self):
+        return [(i, t, ic) for i, t, ic in ACTIONS]
+
+    @dbus.service.method("org.kde.krunner1", in_signature="s", out_signature="a(sssida{sv})")
+    def Match(self, query):
+        m = re.match(r"^[nN][iI][xX][:\s]+(.*)$", query.strip())
+        if not m:
+            return []
+        term = m.group(1).strip()
+        if len(term) < 2 or not re.fullmatch(r"[A-Za-z0-9_.+-]+", term):
+            return []
+
+        output = run_helper(SEARCH, term)
+        if not output or output == "NONE":
+            return []
+
+        matches = []
+        for idx, line in enumerate(output.splitlines()[:8]):
+            cols = line.split("\t")
+            if len(cols) < 4:
+                continue
+            attr, _pname, version, desc = cols[0], cols[1], cols[2], cols[3]
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", attr):
+                continue
+            subtext = " · ".join(p for p in (version, desc[:110]) if p)
+            props = {
+                "category": dbus.String(CATEGORY),
+                "subtext": dbus.String(subtext),
+                "actions": dbus.Array(ACTION_IDS, signature="s"),
+            }
+            matches.append((
+                PREFIX + attr,
+                f"nix-shell -p {attr}",
+                ICON,
+                dbus.Int32(70),
+                dbus.Double(max(0.1, 1.0 - idx * 0.06)),
+                props,
+            ))
+        return matches
+
+    @dbus.service.method("org.kde.krunner1", in_signature="ss")
+    def Run(self, matchId, actionId):
+        if not matchId.startswith(PREFIX):
+            return
+        attr = matchId[len(PREFIX):]
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", attr):
+            return
+        action = str(actionId) or "copy-shell"
+        if action == "copy-shell":
+            run_helper(COPY, f"nix-shell -p {attr}")
+        elif action == "copy-pkgs":
+            run_helper(COPY, f"pkgs.{attr}")
+        elif action == "copy-attr":
+            run_helper(COPY, attr)
+        elif action == "open-site":
+            run_helper(OPEN, site_url(attr))
+        elif action == "copy-details":
+            raw = run_helper(DETAILS, attr, timeout=15)
+            lines = []
+            for row in raw.splitlines():
+                parts = row.split("\t")
+                key = parts[0]
+                if key in ("PKG", "HOMEPAGE", "LICENSE", "MAINTAINER", "OUTPUT", "PROGRAM", "POSITION", "DEPCOUNT", "MODULE", "OPTION", "NOTE", "ERROR"):
+                    lines.append(f"{key}: " + " | ".join(parts[1:]))
+            if lines:
+                run_helper(COPY, "\n".join(lines[:60]))
+            else:
+                run_helper(OPEN, site_url(attr))
+        else:
+            run_helper(COPY, f"nix-shell -p {attr}")
+
+    @dbus.service.method("org.kde.krunner1")
+    def Teardown(self):
+        pass
+
+    @dbus.service.method("org.kde.krunner1", in_signature="s")
+    def SetActivationToken(self, token):
+        pass
+
+
+def main():
+    global BUS_NAME, RUNNER
+    DBusGMainLoop(set_as_default=True)
+    bus = dbus.SessionBus()
+    BUS_NAME = dbus.service.BusName(SERVICE, bus)
+    RUNNER = NixpkgsRunner(bus)
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()

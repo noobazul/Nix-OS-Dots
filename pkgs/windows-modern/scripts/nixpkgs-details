@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Busca metadados e opções NixOS de um pacote no índice de search.nixos.org.
+# Saída: linhas TSV de metadados + opções (não instala nada).
+# Uso: nixpkgs-details <attr>
+set -euo pipefail
+
+attr="${1:-}"
+[ -n "$attr" ] || { printf 'ERROR\tInforme o atributo do pacote\n'; exit 0; }
+
+PY=""
+if command -v python3 >/dev/null 2>&1; then
+    PY="$(command -v python3)"
+elif [ -x "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3" ]; then
+    PY="$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3"
+else
+    printf 'ERROR\tPython3 não encontrado\n'
+    exit 0
+fi
+
+exec "$PY" - "$attr" <<'PY'
+import base64, html, json, os, re, sys, urllib.request
+
+attr = sys.argv[1]
+cache_dir = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "nixpkgs-search")
+index_file = os.path.join(cache_dir, "es-index.txt")
+auth = "aWVSALXpZv:X8gPHnzL52wFEekuxsfQ9cSh"
+base = "https://search.nixos.org/backend"
+
+def clean(s):
+    if not s:
+        return ""
+    s = re.sub(r"<[^>]+>", " ", str(s))
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+def cell(s):
+    return re.sub(r"[\t\r\n]+", " ", clean(s))
+
+def es_post(index, payload):
+    req = urllib.request.Request(
+        f"{base}/{index}/_search",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Basic " + base64.b64encode(auth.encode()).decode(),
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=8) as r:
+        return json.load(r)
+
+def get_index():
+    if os.path.isfile(index_file):
+        idx = open(index_file, encoding="utf-8").read().strip()
+        if idx:
+            return idx
+    req = urllib.request.Request(
+        f"{base}/_cat/indices?h=index",
+        headers={"Authorization": "Basic " + base64.b64encode(auth.encode()).decode()},
+    )
+    with urllib.request.urlopen(req, timeout=8) as r:
+        names = r.read().decode("utf-8").splitlines()
+    candidates = [n for n in names if re.match(r"^nixos-53-26\.11-[0-9a-f]+$", n)]
+    if not candidates:
+        candidates = [n for n in names if re.match(r"^nixos-53-unstable-[0-9a-f]+$", n)]
+    if not candidates:
+        return "nixos-53-26.11-6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957"
+    idx = sorted(candidates)[-1]
+    os.makedirs(cache_dir, exist_ok=True)
+    with open(index_file, "w", encoding="utf-8") as f:
+        f.write(idx + "\n")
+    return idx
+
+try:
+    idx = get_index()
+    data = es_post(idx, {
+        "query": {"bool": {"filter": [
+            {"term": {"type": "package"}},
+            {"term": {"package_attr_name": attr}},
+        ]}},
+        "size": 1,
+    })
+except Exception as e:
+    print(f"ERROR\tSem conexão com search.nixos.org ({type(e).__name__})")
+    sys.exit(0)
+
+hits = data.get("hits", {}).get("hits", [])
+if not hits:
+    print("ERROR\tPacote não encontrado no índice do site")
+    sys.exit(0)
+
+p = hits[0]["_source"]
+def emit(kind, *vals):
+    print("\t".join([kind] + [cell(v) for v in vals]))
+
+emit("PKG", p.get("package_attr_name", attr), p.get("package_pname", ""),
+     p.get("package_pversion", ""), p.get("package_description", ""))
+if p.get("package_longDescription"):
+    emit("LONGDESC", p["package_longDescription"])
+for h in p.get("package_homepage") or []:
+    emit("HOMEPAGE", h)
+for lic in p.get("package_license") or []:
+    if isinstance(lic, dict):
+        emit("LICENSE", lic.get("spdxId") or lic.get("shortName") or "", lic.get("fullName") or "")
+    else:
+        emit("LICENSE", lic, "")
+for m in p.get("package_maintainers") or []:
+    emit("MAINTAINER", m.get("name", "") if isinstance(m, dict) else m)
+for o in p.get("package_outputs") or []:
+    emit("OUTPUT", o)
+for prog in p.get("package_programs") or []:
+    emit("PROGRAM", prog)
+if p.get("package_position"):
+    emit("POSITION", p["package_position"])
+if p.get("package_dep_count") is not None:
+    emit("DEPCOUNT", p["package_dep_count"])
+
+modules = p.get("package_nixos_modules") or []
+for mod in modules:
+    emit("MODULE", mod)
+
+# Opções NixOS relacionadas a este pacote (prefixo do módulo ou nome do pacote)
+seen = set()
+def collect_options(query):
+    try:
+        return es_post(idx, query).get("hits", {}).get("hits", [])
+    except Exception:
+        return []
+
+option_hits = []
+if modules:
+    option_hits += collect_options({
+        "query": {"bool": {"filter": [
+            {"term": {"type": "option"}},
+            {"bool": {"should": [{"prefix": {"option_name": m}} for m in modules[:6]],
+                      "minimum_should_match": 1}},
+        ]}},
+        "size": 16,
+        "sort": [{"option_name": "asc"}],
+    })
+
+# Complementa com opções que mencionem o nome do pacote (ex.: programs.neovim)
+pname = p.get("package_pname", "")
+short_attr = attr.split(".")[-1]
+for term in dict.fromkeys([pname, short_attr]):
+    if len(term) < 3:
+        continue
+    option_hits += collect_options({
+        "query": {"bool": {"filter": [
+            {"term": {"type": "option"}},
+            {"match": {"option_name": term}},
+        ]}},
+        "size": 8,
+        "sort": [{"option_name": "asc"}],
+    })
+
+if not option_hits:
+    emit("NOTE", "Este pacote não possui opções NixOS documentadas no site")
+
+for hit in option_hits:
+    o = hit["_source"]
+    name = o.get("option_name", "")
+    if not name or name in seen:
+        continue
+    seen.add(name)
+    emit("OPTION", name, o.get("option_type", ""),
+         o.get("option_default", ""), o.get("option_example", ""),
+         o.get("option_description", ""))
+PY

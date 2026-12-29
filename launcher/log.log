@@ -1,0 +1,13 @@
+2026-05-31 19:19:32.414340409 [INFO ] <iw4x_launcher:111>:Logging initialized, log file: /home/efraim/flake/cleiton/launcher/log.log
+2026-05-31 19:19:32.414376158 [INFO ] <iw4x_launcher:178>:IW4x Launcher v1.1.6 starting up
+2026-05-31 19:19:32.414379948 [INFO ] <iw4x_launcher:179>:Command line arguments: Args { path: None, config: None, update: false, force: false, args: None, pass: None, skip_self_update: false, skip_launcher_update: false, skip_dlc_update: false, ignore_required_files: false, offline: false, testing: false, art_attack: false, disable_art: false, dxvk: false }
+2026-05-31 19:19:32.414384668 [INFO ] <iw4x_launcher:180>:Using install path: /home/efraim/flake/cleiton
+2026-05-31 19:19:32.414387908 [INFO ] <iw4x_launcher:181>:Launcher directory: /home/efraim/flake/cleiton/launcher
+2026-05-31 19:19:32.414393278 [DEBUG] <iw4x_launcher::config:48>:Loading config from: /home/efraim/flake/cleiton/launcher/config.json
+2026-05-31 19:19:32.414411848 [DEBUG] <iw4x_launcher::config:66>:Loaded config: Config { update_only: false, skip_self_update: false, force_update: false, args: "-stdout", offline: false, testing: false, disable_art: false, dxvk: false, skip_dlc_update: false }
+2026-05-31 19:19:32.414416058 [INFO ] <iw4x_launcher:201>:Checking for launcher updates
+2026-05-31 19:19:32.444149344 [DEBUG] <reqwest::connect:882>:starting new connection: https://api.github.com/
+2026-05-31 19:19:32.923133797 [INFO ] <iw4x_launcher::self_update:29>:A new version of the IW4x launcher is available.
+2026-05-31 19:19:32.923164386 [INFO ] <iw4x_launcher::self_update:30>:Download it at https://github.com/iw4x/launcher/releases/latest
+2026-05-31 19:19:42.925077428 [ERROR] <iw4x_launcher::game_files:152>:Required file /home/efraim/flake/cleiton/binkw32.dll does not exist
+2026-05-31 19:19:42.925179457 [ERROR] <iw4x_launcher:327>:Required files are missing
