@@ -10,8 +10,6 @@ attr="${1:-}"
 PY=""
 if command -v python3 >/dev/null 2>&1; then
     PY="$(command -v python3)"
-elif [ -x "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3" ]; then
-    PY="$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3"
 else
     printf 'ERROR\tPython3 não encontrado\n'
     exit 0

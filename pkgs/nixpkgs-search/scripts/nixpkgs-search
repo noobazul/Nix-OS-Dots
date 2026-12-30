@@ -12,8 +12,6 @@ query="${1:-}"
 find_python() {
     if command -v python3 >/dev/null 2>&1; then
         command -v python3
-    elif [ -x "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3" ]; then
-        echo "$HOME/.local/share/windows-modern/nix-package/windows-modern/runtime-bin/python3"
     else
         echo "python3 não encontrado para gerar o índice" >&2
         return 1

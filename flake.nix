@@ -32,6 +32,10 @@
       url = "github:irori-app/irori";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    windows-11-kde-theme = {
+      url = "github:YohakuSama/Windows-11-KDE-Theme/v2.0.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -64,6 +68,9 @@
           inputs.singularity-desktop.nixosModules.default
           (hosts + "/dell/disk-config.nix")
           (hosts + "/dell/configuration.nix")
+          (mods + "/windows-modern.nix")
+          (mods + "/nixpkgs-search.nix")
+          (mods + "/pt-br-locale.nix")
         ];
       };
 
@@ -76,6 +83,12 @@
           (hosts + "/server/disk-config.nix")
           (hosts + "/server/configuration.nix")
         ];
+      };
+
+      nixosModules = {
+        nixpkgs-search = ./modules/nixpkgs-search.nix;
+        windows-modern = ./modules/windows-modern.nix;
+        pt-br-locale = ./modules/pt-br-locale.nix;
       };
 
       packages.x86_64-linux =
@@ -94,6 +107,8 @@
             pkgs.callPackage ./pkgs/plasma-smart-video-wallpaper-reborn
               { };
           plasma-sysmon-tabs = pkgs.callPackage ./pkgs/plasma-sysmon-tabs { };
+          nixpkgs-search-tools = (pkgs.callPackage ./pkgs/nixpkgs-search { }).nixpkgsTools;
+          nixpkgs-krunner = (pkgs.callPackage ./pkgs/nixpkgs-search { }).krunnerScript;
         };
     };
 }

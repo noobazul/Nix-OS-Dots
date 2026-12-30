@@ -95,7 +95,7 @@
 +    }
 +
 +    function nixExecute() {
-+        const cmd = "/home/efraimgds/.local/bin/nixpkgs-search " + searchPage.nixShellQuote(searchPage.nixLastQuery);
++        const cmd = "nixpkgs-search " + searchPage.nixShellQuote(searchPage.nixLastQuery);
 +        searchPage.nixQuerySeq++;
 +        const source = cmd + " #wmNix" + searchPage.nixQuerySeq;
 +        searchPage.nixActiveSource = source;
@@ -104,7 +104,7 @@
 +    }
 +
 +    function nixCopy(command, label) {
-+        const cmd = "/home/efraimgds/.local/bin/nixpkgs-copy "
++        const cmd = "nixpkgs-copy "
 +            + searchPage.nixShellQuote(command) + " #wmNixCopy" + (++searchPage.nixQuerySeq);
 +        nixCopySource.connectedSources = [cmd];
 +        searchPage.nixCopiedLabel = label;
@@ -134,7 +134,7 @@
 +    function nixOpenUrl(url) {
 +        if (!url)
 +            return;
-+        const cmd = "/home/efraimgds/.local/bin/nixpkgs-open "
++        const cmd = "nixpkgs-open "
 +            + searchPage.nixShellQuote(url) + " #wmNixOpen" + (++searchPage.nixQuerySeq);
 +        nixOpenSource.connectedSources = [cmd];
 +    }
@@ -165,7 +165,7 @@
 +    }
 +
 +    function nixExecuteDetails() {
-+        const cmd = "/home/efraimgds/.local/bin/nixpkgs-details "
++        const cmd = "nixpkgs-details "
 +            + searchPage.nixShellQuote(searchPage.nixDetailsAttr)
 +            + " #wmNixDetails" + (++searchPage.nixQuerySeq);
 +        searchPage.nixDetailsActiveSource = cmd;
@@ -256,7 +256,7 @@
 +        onTriggered: {
 +            searchPage.nixBusy = false;
 +            if (searchPage.nixResults.length === 0 && searchPage.nixStatus.indexOf("Buscando") === 0)
-+                searchPage.nixStatus = "Sem resposta do índice — rode ~/.local/bin/nixpkgs-search --refresh";
++                searchPage.nixStatus = "Sem resposta do índice — rode nixpkgs-search --refresh";
 +        }
 +    }
 +
@@ -302,7 +302,7 @@
 +                nixBusyTimeout.stop();
 +                if (Number(data.exitCode) !== 0 && searchPage.nixResults.length === 0)
 +                    searchPage.nixStatus = "Erro ao consultar o índice (código " + data.exitCode
-+                        + ") — rode ~/.local/bin/nixpkgs-search --refresh";
++                        + ") — rode nixpkgs-search --refresh";
 +            }
 +        }
 +    }

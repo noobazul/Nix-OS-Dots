@@ -58,8 +58,13 @@
 
   # Fuso horário, idioma e mapa de teclas.
   time.timeZone = "America/Maceio";
-  i18n.defaultLocale = "en_US.UTF-8";
+  i18n.defaultLocale = "pt_BR.UTF-8";
   console.keyMap = "br-abnt2";
+
+  # Módulos locais: busca Nixpkgs (KRunner) e idioma pt_BR.
+  # O tema Windows 11 é habilitado pela flake (mods + "/windows-modern.nix").
+  services.nixpkgs-search.enable = true;
+  services.pt-br-locale.enable = true;
 
   # Interface gráfica, tela de login, impressão e áudio.
   services = {

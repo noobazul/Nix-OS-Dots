@@ -275,7 +275,8 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "plasma-manager": "plasma-manager",
         "singularity-desktop": "singularity-desktop",
-        "iriori": "iriori"
+        "iriori": "iriori",
+        "windows-11-kde-theme": "windows-11-kde-theme"
       }
     },
     "singularity-desktop": {
@@ -354,6 +355,27 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "windows-11-kde-theme": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798188019,
+        "narHash": "sha256-Ngx95TsbJSr1wdhTGmBvQ9lXn9B2CzK3pNqNCsNzM7U=",
+        "owner": "YohakuSama",
+        "repo": "Windows-11-KDE-Theme",
+        "rev": "10e74f04568c3082713939ecf73a81da40ad15af",
+        "type": "github"
+      },
+      "original": {
+        "owner": "YohakuSama",
+        "repo": "Windows-11-KDE-Theme",
+        "ref": "v2.0.1",
         "type": "github"
       }
     }
