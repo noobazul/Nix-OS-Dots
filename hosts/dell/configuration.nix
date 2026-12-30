@@ -40,7 +40,6 @@
     hostName = "Dell";
     networkmanager = {
       enable = true;
-      wifi.backend = "iwd";
     };
     # Permite SSH (útil para administração remota e instalação via SSH).
     firewall.allowedTCPPorts = [ 22 ];
@@ -108,6 +107,7 @@
     extraGroups = [
       "networkmanager"
       "wheel"
+      "input"
     ];
     packages = [ pkgs.kdePackages.kate ];
   };
@@ -188,7 +188,10 @@
   # Buffer de download maior no Nix, útil para downloads grandes.
   nix.settings = {
     download-buffer-size = 524288000; # 500 MiB
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
   };
 
   # Nota: seu notebook já usa iwd como backend de Wi-Fi

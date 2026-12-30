@@ -44,6 +44,9 @@ in
 
   services.flatpak.enable = true;
 
+  # Certificado do krdpserver (Monitor Virtual do KDE Connect) + portas RDP.
+  services.krdpCertificates.users = [ "efraim" ];
+
   # KDE como portal principal (screen share, seletor de arquivos, tema/cores
   # para Flatpak/GTK), com GTK como fallback.
   xdg.portal = {

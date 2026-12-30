@@ -25,6 +25,7 @@ in
     videoWallpaper
     sysmonTabs
     glib # gdbus para o script de pausa do plugin de vídeo
+    procps # ps usado pelo widget de monitor
     polonium
     darkly
     bibata-cursors

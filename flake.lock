@@ -274,7 +274,8 @@
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-stable": "nixpkgs-stable",
         "plasma-manager": "plasma-manager",
-        "singularity-desktop": "singularity-desktop"
+        "singularity-desktop": "singularity-desktop",
+        "iriori": "iriori"
       }
     },
     "singularity-desktop": {
@@ -312,6 +313,48 @@
         "submodules": true,
         "type": "git",
         "url": "https://github.com/singularityos-lab/singularity-desktop.git"
+      }
+    },
+    "iriori": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1798572645,
+        "narHash": "sha256-g/p1DrChQ1dKmcrDSH9Je2NDckxqCQXGWNkQ++yZ5SQ=",
+        "owner": "irori-app",
+        "repo": "irori",
+        "rev": "ec9b22c95373936c027120fa1b829cdc3a75c8f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "irori-app",
+        "repo": "irori",
+        "type": "github"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "iriori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797370063,
+        "narHash": "sha256-eUN58efT6bJOnL0VUJiKC3oiAhCUe/hc82OCrCYX+/o=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "e26da0b6ef2c5113ebfbfb137d1df67d9804a19b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     }
   },

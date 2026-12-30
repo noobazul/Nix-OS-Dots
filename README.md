@@ -105,11 +105,19 @@ Configurados em `modules/kde-hyprland/home/panels.nix`:
   - resumo compacto na barra: **CPU / RAM / GPU**;
   - clique abre popup com abas separadas:
     - **CPU**: uso total, usuário, sistema, espera (I/O), frequência média,
-      temperatura, número de núcleos e barras de uso por núcleo;
-    - **RAM**: usada, total, livre, cache, buffer, percentual de aplicativos e
-      swap;
-    - **GPU**: uso, modelo, VRAM usada/total, temperatura, energia e frequências
-      do núcleo/memória.
+      temperatura, número de núcleos, barras de uso por núcleo e os processos
+      com maior uso de CPU (com PID, %CPU e memória);
+    - **RAM**: usada, total, livre, cache, buffer, percentual de aplicativos,
+      swap e os processos com maior uso de RAM;
+    - **GPU**: uso, modelo, VRAM usada/total, temperatura, energia, frequências
+      do núcleo/memória e processos usando GPU com tipo de contexto
+      (`CUDA/Compute`, `Gráficos`, `CUDA + Gráficos`), VRAM e mecanismos ativos
+      (`SM`, `MEM`, `ENC`, `DEC`, `JPG`, `OFA` — `ENC`/`DEC` indicam
+      codificação/decodificação de vídeo).
+  - Os processos são coletados a cada ~2,5s pelo helper
+    `plasma-sysmon-tabs-helper` (instalado em `pkgs/plasma-sysmon-tabs`), usando
+    `ps` para CPU/RAM e `nvidia-smi pmon`/`nvidia-smi --query-compute-apps` para
+    a GPU.
 - `plasmusic-toolbar` para controles de mídia, com ícone no mesmo tamanho dos
   demais (~22px) e barra de progresso discreta.
 - Bandeja com ícones limitados a 22px e sem o `mediacontroller` duplicado.
@@ -175,6 +183,36 @@ Em `hosts/desktop/graphics.nix`:
 - `NVreg_TemporaryFilePath=/var/tmp` para suspend/resume;
 - variáveis de aceleração Wayland/VA-API/GLX;
 - NVIDIA Container Toolkit e `hardware.graphics` 32-bit.
+
+### GPU Screen Recorder
+`hosts/desktop/services.nix` habilita `programs.gpu-screen-recorder.ui.enable`.
+Isso instala o `gsr-ui` + `gpu-screen-recorder` já com os wrappers de
+capabilities em `/run/wrappers/bin`:
+- `gsr-global-hotkeys` (`cap_setuid+ep`): necessário para os atalhos globais
+  (`Alt+Z`, gravação, replay, screenshot etc.) lerem `/dev/input`;
+- `gsr-kms-server` (`cap_sys_admin+ep`): captura KMS.
+
+Sem esse módulo (`programs.gpu-screen-recorder`) e usando só o pacote em
+`environment.systemPackages`, o `gsr-ui` abre mas os atalhos globais não
+funcionam no Wayland.
+
+### KDE Connect — Monitor Virtual (KRDP + KRDC)
+O plugin `virtualmonitor` do KDE Connect inicia `krdpserver --virtual-monitor`
+na máquina local (porta 5901+) e manda um pedido para a outra máquina abrir o
+`krdc` em `rdp://...`. Para funcionar nos dois sentidos:
+- `krdp` (krdpserver) e `krdc` instalados nas duas máquinas (o Plasma 6 já
+  inclui `krdp`);
+- portas TCP **5900–5920** abertas no firewall (além das 1714–1764 do KDE
+  Connect);
+- certificado TLS válido em `~/.local/share/krdpserver/krdp.crt` + chave, e
+  caminhos configurados em `~/.config/krdpserverrc` (`[General] Certificate` e
+  `CertificateKey`). Sem isso o krdpserver sai com
+  `A valid TLS certificate and key is required for the server to run!`.
+
+O módulo `modules/krdp-certificates.nix` (usado pelos hosts desktop e Dell)
+gera o certificado/chave por usuário na ativação e abre as portas 5900–5920.
+Se algum dos dois lados não tiver feito rebuild depois dessa mudança, o
+Monitor Virtual falha.
 
 ### SSDs extras
 `hosts/desktop/storage.nix` monta `/mnt/ssd-btrfs` e `/mnt/ssd-ext4` com
@@ -243,6 +281,11 @@ nix flake show
   mudar de monitor, rode novamente um rebuild/login para atualizar os UUIDs.
 - O perfil do Konsole e o esquema de cores dinâmico são gerados em runtime pelo
   KMYC; o primeiro login após o switch aplica o tema.
+- **Não grave `AccentColor` no `kdeglobals`**: no Plasma 6.8 isso faz o
+  `plasma-apply-colorscheme` recalcular `[Colors:Selection]` com alpha 0/1,
+  deixando os nomes de arquivos selecionados invisíveis no Dolphin. O hook
+  `kde-theme-refresh` e o `system-config.nix` removem essa chave; a cor de
+  destaque vem do próprio esquema `HyprlandDynamic`.
 
 ---
 

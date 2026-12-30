@@ -39,6 +39,10 @@ def kwrite(file: Path, group: str, key: str, value: str, notify: bool = False) -
     run(cmd)
 
 
+def delete_key(file: Path, group: str, key: str) -> None:
+    run(["kwriteconfig6", "--file", str(file), "--group", group, "--key", key, "--delete"])
+
+
 def parse_colors_file(path: Path) -> dict[str, dict[str, str]]:
     sections: dict[str, dict[str, str]] = {}
     section: str | None = None
@@ -198,6 +202,11 @@ def apply_dynamic_scheme() -> None:
     if dst is None:
         return
 
+    # Bug do KColorScheme/Plasma 6.8: se AccentColor existir no kdeglobals,
+    # plasma-apply-colorscheme recalcula a seleção com alpha 0/1 (o texto
+    # selecionado no Dolphin fica invisível). A cor de destaque vem do próprio
+    # esquema; então removemos a chave antes de aplicar.
+    delete_key(CONFIG / "kdeglobals", "General", "AccentColor")
     run(["plasma-apply-colorscheme", "HyprlandDynamic"])
     # Dá tempo para o kde-gtk-config sincronizar colors.css/gtk.css antes de
     # adicionarmos nossos imports dinâmicos.
@@ -216,9 +225,6 @@ def apply_dynamic_scheme() -> None:
     surface_alt = header.get("BackgroundNormal") or surface
     fg = window.get("ForegroundNormal")
     muted = window.get("ForegroundInactive")
-
-    pr, pg, pb = rgb_tuple(primary)
-    kwrite(CONFIG / "kdeglobals", "General", "AccentColor", f"{pr},{pg},{pb}", notify=True)
 
     # Garante os componentes do tema Hyprland Mocha mesmo depois do Material You.
     kwrite(CONFIG / "kdeglobals", "KDE", "widgetStyle", "Darkly", notify=True)

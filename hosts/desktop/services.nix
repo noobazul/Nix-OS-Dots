@@ -20,6 +20,13 @@
 
   programs.gamemode.enable = true;
 
+  # GPU Screen Recorder + overlay UI. O módulo NixOS é necessário para criar os
+  # wrappers com capabilities:
+  #   /run/wrappers/bin/gsr-global-hotkeys (cap_setuid+ep -> atalhos Alt+Z etc.)
+  #   /run/wrappers/bin/gsr-kms-server (cap_sys_admin+ep -> captura KMS)
+  # Sem esses wrappers os atalhos globais não conseguem ler /dev/input.
+  programs.gpu-screen-recorder.ui.enable = true;
+
   # Prioriza processos em primeiro plano com regras de performance para jogos.
   services.ananicy = {
     enable = true;

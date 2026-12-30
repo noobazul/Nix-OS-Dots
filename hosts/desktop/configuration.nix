@@ -17,6 +17,7 @@
     ./services.nix
     ./packages.nix
     ./storage.nix
+    (mods + "/krdp-certificates.nix")
     (mods + "/eac.nix")
     (mods + "/foreground-booster.nix")
     (mods + "/kde-hyprland/default.nix")

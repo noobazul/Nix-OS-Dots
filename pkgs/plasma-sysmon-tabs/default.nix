@@ -17,9 +17,10 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     dest=$out/share/plasma/plasmoids/org.efraim.sysmontabs
-    mkdir -p $dest/contents/ui
+    mkdir -p $dest/contents/ui $out/bin
     install -m644 metadata.json $dest/metadata.json
     install -m644 contents/ui/*.qml $dest/contents/ui/
+    install -m755 helper.sh $out/bin/plasma-sysmon-tabs-helper
 
     runHook postInstall
   '';

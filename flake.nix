@@ -29,6 +29,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    iriori = {
+      url = "github:irori-app/irori";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

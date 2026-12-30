@@ -61,7 +61,11 @@ in
     # garantindo transparência já no próximo login.
     kdeglobals = colorScheme // {
       General = (colorScheme.General or { }) // {
-        AccentColor = "203,166,247";
+        # Não gravar AccentColor: no Plasma 6.8 ele faz o KColorScheme
+        # recalcular [Colors:Selection] com alpha 0/1, deixando o texto de
+        # arquivos selecionados invisível no Dolphin. A cor de destaque vem
+        # do próprio esquema de cores.
+        AccentColor = null;
       };
       Icons = {
         Theme = "Papirus-Dark";

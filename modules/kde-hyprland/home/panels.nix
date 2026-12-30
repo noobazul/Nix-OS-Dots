@@ -38,26 +38,48 @@
           };
         }
         {
+          panelSpacer = {
+            expanding = true;
+          };
+        }
+        {
+          # Só o ícone + nome da aplicação ativa (ex.: ícone do Firefox + "Firefox").
           applicationTitleBar = {
             layout = {
-              elements = [ "windowTitle" ];
-              fillFreeSpace = true;
+              elements = [
+                "windowIcon"
+                "windowTitle"
+              ];
+              spacingBetweenElements = 6;
+              fillFreeSpace = false;
               horizontalAlignment = "center";
               verticalAlignment = "center";
               widgetMargins = 0;
             };
             windowTitle = {
-              source = "decoration";
+              source = "appName";
+              maximumWidth = 260;
               hideEmptyTitle = true;
               undefinedWindowTitle = "Desktop";
               horizontalAlignment = "center";
               verticalAlignment = "center";
+              margins = {
+                left = 2;
+                right = 4;
+                top = 0;
+                bottom = 0;
+              };
               font = {
                 bold = true;
                 fit = "fixedSize";
                 size = 10;
               };
             };
+          };
+        }
+        {
+          panelSpacer = {
+            expanding = true;
           };
         }
         {
