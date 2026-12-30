@@ -10,7 +10,6 @@
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
     app-manager.url = "github:kem-a/AppManager";
-    singularity-desktop.url = "github:mateoalfaro/singularity-flake";
     eac-service = {
       url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
       flake = false;

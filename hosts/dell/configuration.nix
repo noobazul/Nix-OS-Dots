@@ -88,8 +88,6 @@
     power-profiles-daemon.enable = true;
   };
 
-  programs.singularity-desktop.enable = true;
-
   # Permite que serviços de áudio usem prioridades em tempo real.
   security.rtkit.enable = true;
 
