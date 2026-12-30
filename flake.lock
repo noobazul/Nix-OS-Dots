@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797372745,
-        "narHash": "sha256-MvbAnFmBVaJIh/J48rnHbqyP+/CLrHSY5CQxaEHkh5w=",
+        "lastModified": 1798496550,
+        "narHash": "sha256-M93+HS9UTMwh92flC9CUc2eh+ZdZI5WFb8cxQ2h8Wck=",
         "owner": "kem-a",
         "repo": "AppManager",
-        "rev": "2f59d8d067a6966fbf4234c409f4df0443a5582b",
+        "rev": "727d2419c1b5960a67cec110bc73712173f6211f",
         "type": "github"
       },
       "original": {
@@ -25,10 +25,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797255597,
-        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
+        "lastModified": 1797949780,
+        "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
         "ref": "refs/heads/master",
-        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
+        "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/disko"
@@ -46,11 +46,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797998112,
-        "narHash": "sha256-K+0Ocs/cRcVSSfKQk8pkuY0AxDeYgi0oFUQ083+0suA=",
+        "lastModified": 1798621945,
+        "narHash": "sha256-w/CUBdg6h8aBMkUPKTPJv/uTCukR/PhZxAy8Q2Q7Mag=",
         "owner": "CutWire-Studios",
         "repo": "Drift",
-        "rev": "0a94bb42342c0ef592f0bb661009e45f50430547",
+        "rev": "5acbcae4c9f93279f643ec95704fed40d56c3be5",
         "type": "github"
       },
       "original": {
@@ -112,16 +112,37 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411770,
-        "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+        "lastModified": 1798625128,
+        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "iriori": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1798653237,
+        "narHash": "sha256-47GHKZWaam31XwDZ5loL8IlD52Hi3WKw7i7DXXsjxOY=",
+        "owner": "irori-app",
+        "repo": "irori",
+        "rev": "6302afa307f30228ad35f44b00508e293dec82dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "irori-app",
+        "repo": "irori",
         "type": "github"
       }
     },
@@ -132,11 +153,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797409110,
-        "narHash": "sha256-o1H1L9sKcHxlTLM8GECD3ci7nsAMYrZZiK3UVTdt4iU=",
+        "lastModified": 1798585263,
+        "narHash": "sha256-IaguZMRPHfIkNPBiPjqYcJExHly2I5rM6LPM+hXiFew=",
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "2257cdc2ae2709a6eb4f4c1cb00519b80ee6a8b6",
+        "rev": "e3bfbe50d716a7ed658d08225506be32df01a9d9",
         "type": "github"
       },
       "original": {
@@ -194,11 +215,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797374197,
-        "narHash": "sha256-7pW1Susf0i9cws/FI+EnQHUTZ3ESSM0Xhw6TGPZn5sk=",
+        "lastModified": 1798556937,
+        "narHash": "sha256-+MtIdFOrkm0NkMte4320Wn+gmpuCHyvsm5HVfGaBh2M=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "769f2ab92916da6447ebc1c8568d247cf60b6dc9",
+        "rev": "c0eafb79b26b6750abc8e131123b2c407ecdcc4b",
         "type": "github"
       },
       "original": {
@@ -210,31 +231,15 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797333387,
-        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1793726008,
-        "narHash": "sha256-jQp1wKvbwWdLBASTXkSi/VYmDJ5AbBi1WvcMt9HWJC8=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "1d060086d60cb76a40cf37109f979d88a5bd6396",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -270,71 +275,12 @@
         "drift": "drift",
         "eac-service": "eac-service",
         "home-manager": "home-manager",
+        "iriori": "iriori",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-stable": "nixpkgs-stable",
         "plasma-manager": "plasma-manager",
-        "singularity-desktop": "singularity-desktop",
-        "iriori": "iriori",
         "windows-11-kde-theme": "windows-11-kde-theme"
-      }
-    },
-    "singularity-desktop": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_4",
-        "singularity-desktop-src": "singularity-desktop-src"
-      },
-      "locked": {
-        "lastModified": 1793834855,
-        "narHash": "sha256-bSqzifAzhoJXBEl5lQ3mQakHWETX+UyaiZ5yhSJ8Gsw=",
-        "owner": "mateoalfaro",
-        "repo": "singularity-flake",
-        "rev": "e0c4ef6f2d6b910860e35f16ea62a50e0edf18c6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mateoalfaro",
-        "repo": "singularity-flake",
-        "type": "github"
-      }
-    },
-    "singularity-desktop-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793188703,
-        "narHash": "sha256-nHO3rzNMrfA5zKP+jfDOTsj3ZMzXI1TqeRIiS0hTsBg=",
-        "ref": "refs/heads/master",
-        "rev": "6427e9c4754325c99c98bfda2060008156b8e1de",
-        "revCount": 415,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
-      },
-      "original": {
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
-      }
-    },
-    "iriori": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1798572645,
-        "narHash": "sha256-g/p1DrChQ1dKmcrDSH9Je2NDckxqCQXGWNkQ++yZ5SQ=",
-        "owner": "irori-app",
-        "repo": "irori",
-        "rev": "ec9b22c95373936c027120fa1b829cdc3a75c8f3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "irori-app",
-        "repo": "irori",
-        "type": "github"
       }
     },
     "rust-overlay": {
@@ -374,8 +320,8 @@
       },
       "original": {
         "owner": "YohakuSama",
-        "repo": "Windows-11-KDE-Theme",
         "ref": "v2.0.1",
+        "repo": "Windows-11-KDE-Theme",
         "type": "github"
       }
     }
