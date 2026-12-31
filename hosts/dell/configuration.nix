@@ -154,10 +154,11 @@
     unzip
     fcitx5
     wine
-    # Cliente RDP usado pelo Monitor Virtual do KDE Connect (o servidor krdp
-    # vem junto com o Plasma 6).
     kdePackages.krdc
+    rustconn
   ];
+
+  programs.gpu-screen-recorder.ui.enable = true;
 
   # Ativa o Firefox e permite instalar pacotes com licença não livre.
   programs.firefox.enable = true;

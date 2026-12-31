@@ -6,23 +6,20 @@
 # do software do dia a dia.
 {
   environment.systemPackages = with pkgs; [
-    # KDE e utilitários de arquivos
-    pkgs.kdePackages.kate # editor de texto do KDE
-    kdePackages.filelight # analisador de uso de disco
-    # Monitoramento e informações do sistema
+    pkgs.kdePackages.kate
+    kdePackages.filelight
     cpu-x
     cpuinfo
     cpufrequtils
-    lact # controle de fans/GPU AMD
-    nvitop # monitor de GPU NVIDIA no terminal
+    lact
+    nvitop
     pciutils
-    # Comunicação e navegadores
-    vesktop # cliente Discord com suporte a Wayland/QuickCSS
+    vesktop
     telegram-desktop
     chatgpt
     opencode-desktop
-    # Jogos, emulação e overclock/overlay
     lutris
+    rustconn
     heroic
     prismlauncher
     mangohud
@@ -32,27 +29,21 @@
     protontricks
     wine
     epic-games-launcher
-    # Vídeo, áudio, imagem e downloads
     vlc
     ffmpeg-full
     yt-dlp
     qbittorrent
     gparted
-    # Desenvolvimento e terminal
     git
     vscode
     python314
     python313
     nixfmt
-    # Arquivos compactados
     unrar
     unzip
-    # Android
     android-tools
     qtscrcpy
-    # Acesso remoto (cliente RDP usado pelo Monitor Virtual do KDE Connect)
     kdePackages.krdc
-    # Outros utilitários
     zapfast
     fluxer-bin
     wget
