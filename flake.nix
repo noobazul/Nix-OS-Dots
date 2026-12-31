@@ -89,6 +89,8 @@
           (mods + "/nixpkgs-search.nix")
           # Tradução pt-BR para ferramentas do sistema.
           (mods + "/pt-br-locale.nix")
+          # Overlay de pacotes do nixTXgs aplicado ao nixpkgs do host.
+          { nixpkgs.overlays = [ nixTXgs.overlays.default ]; }
         ];
       };
 

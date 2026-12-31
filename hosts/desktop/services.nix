@@ -63,9 +63,9 @@
   };
 
   # Scrub automático do Btrfs para detectar e corrigir erros de disco.
-  btrfs.autoScrub = {
-    enable = true;
-    interval = "weekly";
-    filesystems = [ "/" ];
-  };
+  #  btrfs.autoScrub = {
+  #    enable = true;
+  #   interval = "weekly";
+  #   filesystems = [ "/" ];
+  # };
 }
