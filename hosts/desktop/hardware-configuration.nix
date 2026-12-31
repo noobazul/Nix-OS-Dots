@@ -13,21 +13,25 @@
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
+  # Raiz Btrfs: compressão transparente zstd para novos dados gravados.
   fileSystems."/" =
     { device = "/dev/disk/by-uuid/e4a2916e-a40f-48ee-a5a9-c6948972abbd";
       fsType = "btrfs";
+      options = [ "compress=zstd" ];
     };
 
+  # Subvolume /home: mantém a subvol=home e adiciona compressão zstd.
   fileSystems."/home" =
     { device = "/dev/disk/by-uuid/e4a2916e-a40f-48ee-a5a9-c6948972abbd";
       fsType = "btrfs";
-      options = [ "subvol=home" ];
+      options = [ "subvol=home" "compress=zstd" ];
     };
 
+  # Subvolume /nix: comprime o store do Nix com zstd (economiza espaço).
   fileSystems."/nix" =
     { device = "/dev/disk/by-uuid/e4a2916e-a40f-48ee-a5a9-c6948972abbd";
       fsType = "btrfs";
-      options = [ "subvol=nix" ];
+      options = [ "subvol=nix" "compress=zstd" ];
     };
 
   fileSystems."/boot" =

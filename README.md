@@ -219,6 +219,13 @@ Monitor Virtual falha.
 `nofail`, `x-systemd.automount`, `x-systemd.device-timeout=5` e `x-gvfs-show`
 (aparecem no Dolphin e não bloqueiam o boot se ausentes).
 
+Os sistemas de arquivos **Btrfs** usam `compress=zstd`: `/`, `/home` e `/nix`
+em `hosts/desktop/hardware-configuration.nix`, além de `/mnt/ssd-btrfs` em
+`hosts/desktop/storage.nix`. O Dell já tinha `compress=zstd` no
+`hosts/dell/disk-config.nix`. A compressão vale para novas gravações; dados
+antigos podem ser recomprimidos manualmente com
+`sudo btrfs filesystem defragment -r -czstd /caminho`.
+
 ### Módulos específicos/opcionais
 - `modules/eac.nix`: kernel CachyOS EAC, Secure Boot/lockdown, serviço EAC.
 - `modules/foreground-booster.nix`: `dmemcg-booster` para prioridade de VRAM.

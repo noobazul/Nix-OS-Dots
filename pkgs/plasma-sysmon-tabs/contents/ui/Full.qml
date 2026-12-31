@@ -1,19 +1,31 @@
+// Popup detalhado do widget org.efraim.sysmontabs.
+// Contém três abas (CPU, RAM e GPU) com métricas ao vivo do ksystemstats,
+// lista de processos coletada pelo helper e altura dinâmica conforme a aba.
 pragma ComponentBehavior: Bound
 
+// QtQuick (itens básicos), Layouts (Column/Row/Grid/Stack) e Window
+// (necessário para redimensionar a janela do popup explicitamente).
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
+// Kirigami (unidades/tema), PlasmaExtras (Representation do popup),
+// plasma5support (executar o helper) e ksysguard (sensores).
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.ksysguard.sensors as Sensors
 
+// Raiz do popup: usa a representação padrão do Plasma para manter
+// bordas, fundo e comportamento de popup consistentes com o tema.
 PlasmaExtras.Representation {
     id: root
 
+    // Largura fixa de 640px para as grades de métricas e listas caberem bem.
     Layout.minimumWidth: 640
     Layout.preferredWidth: 640
+    // Calcula a altura ideal do popup conforme a aba ativa: número de
+    // linhas de processos, núcleos de CPU (4 por linha) e cabeçalhos.
     // Altura acompanha o conteúdo da aba atual (sem sobrar espaço vazio).
     readonly property int desiredPopupHeight: {
         const cpuRows = Math.max(1, root.cpuProcs.length);
@@ -49,30 +61,40 @@ PlasmaExtras.Representation {
     onDesiredPopupHeightChanged: Qt.callLater(root.applyPopupHeight)
     Component.onCompleted: Qt.callLater(root.applyPopupHeight)
 
+    // Cores de destaque de cada recurso (paleta Catppuccin Mocha):
+    // CPU roxo/mauve, RAM azul e GPU verde.
     readonly property color cpuColor: "#cba6f7"
     readonly property color ramColor: "#89b4fa"
     readonly property color gpuColor: "#a6e3a1"
 
+    // Propriedades reativas ligadas aos sensores globais da CPU:
+    // texto formatado, valor numérico, contagem de núcleos e nome do modelo.
     readonly property string cpuUsageText: cpuUsage.formattedValue || "—"
     readonly property real cpuUsageValue: cpuUsage.value || 0
     readonly property int cpuCoreCount: Math.max(1, Math.min(32, Math.round(cpuCores.value || 1)))
     readonly property string cpuNameText: cpuName.formattedValue || ""
+    // Propriedades reativas dos sensores de RAM e swap (uso em texto/valor).
     readonly property string ramUsageText: ramUsage.formattedValue || "—"
     readonly property real ramUsageValue: ramUsage.value || 0
     readonly property string swapUsageText: swapUsage.formattedValue || "—"
     readonly property real swapUsageValue: swapUsage.value || 0
+    // Propriedades reativas dos sensores da GPU 0 (uso, VRAM e modelo).
     readonly property string gpuUsageText: gpuUsage.formattedValue || "—"
     readonly property real gpuUsageValue: gpuUsage.value || 0
     readonly property string gpuVramText: gpuVram.formattedValue || "—"
     readonly property real gpuVramValue: gpuVram.value || 0
     readonly property string gpuNameText: gpuName.formattedValue || ""
 
+    // Estado da interface: aba selecionada (0=CPU, 1=RAM, 2=GPU),
+    // listas de processos de cada recurso e flag de dados já carregados.
     property int currentTab: 0
     property var cpuProcs: []
     property var ramProcs: []
     property var gpuProcs: []
     property bool processDataLoaded: false
 
+    // Converte um valor do nvidia-smi pmon em número; "-" vira -1
+    // (indicando métrica indisponível para aquele processo).
     function parseVal(v) {
         if (!v || v === "-") {
             return -1;
@@ -81,6 +103,7 @@ PlasmaExtras.Representation {
         return isNaN(n) ? -1 : n;
     }
 
+    // Formata memória em MiB/GiB usando vírgula decimal (pt-BR).
     function formatMemory(mib) {
         if (!mib || mib <= 0) {
             return "";
@@ -91,6 +114,8 @@ PlasmaExtras.Representation {
         return Math.round(mib) + " MiB";
     }
 
+    // Monta o texto de detalhe da linha de processo de CPU:
+    // percentual de CPU + memória residente (RSS).
     function formatCpuDetail(p) {
         var text = (p.cpu || 0).toFixed(1).replace(".", ",") + "%";
         var memText = formatMemory((p.rss || 0) / 1024);
@@ -100,6 +125,8 @@ PlasmaExtras.Representation {
         return text;
     }
 
+    // Monta o texto de detalhe da linha de processo de RAM:
+    // percentual de memória + memória residente (RSS).
     function formatRamDetail(p) {
         var text = (p.mem || 0).toFixed(1).replace(".", ",") + "%";
         var memText = formatMemory((p.rss || 0) / 1024);
@@ -109,6 +136,8 @@ PlasmaExtras.Representation {
         return text;
     }
 
+    // Traduz o tipo de contexto do nvidia-smi pmon:
+    // C = CUDA/Compute, C+G = CUDA+Gráficos, G = Gráficos.
     function gpuTypeLabel(type) {
         if (type === "C") {
             return "CUDA/Compute";
@@ -122,6 +151,8 @@ PlasmaExtras.Representation {
         return type || "";
     }
 
+    // Monta o detalhe do processo de GPU com tipo de contexto, VRAM e os
+    // mecanismos ativos (SM, MEM, ENC, DEC, JPG, OFA) acima de zero.
     function formatGpuDetail(g) {
         var parts = [];
         var typeLabel = gpuTypeLabel(g.type);
@@ -153,6 +184,8 @@ PlasmaExtras.Representation {
         return parts.join(" · ");
     }
 
+    // Faz o parse da saída do helper (seções @@CPU, @@RAM, @@GPU e @@GPUMEM),
+    // cruza pmon + memória por PID, filtra processos relevantes e ordena.
     function parseProcessData(output) {
         var cpu = [];
         var ram = [];
@@ -165,6 +198,7 @@ PlasmaExtras.Representation {
         var parts;
         var name;
 
+        // Percorre a saída do helper identificando o marcador de seção atual.
         for (i = 0; i < lines.length; i++) {
             line = lines[i].trim();
             if (line.length === 0) {
@@ -188,6 +222,8 @@ PlasmaExtras.Representation {
             }
 
             if (section === "cpu") {
+                // Linha do ps: pid comm %cpu rss (comm pode conter espaços).
+                // Ignora o próprio ps/sh/helper para não aparecer na lista.
                 parts = line.split(/\s+/);
                 if (parts.length < 4) {
                     continue;
@@ -203,6 +239,7 @@ PlasmaExtras.Representation {
                     rss: parseInt(parts[parts.length - 1], 10) || 0
                 });
             } else if (section === "ram") {
+                // Linha do ps: pid comm %mem rss (mesmo formato da seção CPU).
                 parts = line.split(/\s+/);
                 if (parts.length < 4) {
                     continue;
@@ -225,6 +262,8 @@ PlasmaExtras.Representation {
                 if (parts.length < 10) {
                     continue;
                 }
+                // Cada linha do pmon tem 9 colunas fixas + comando (que pode
+                // ter espaços); as métricas são parsed com parseVal().
                 // pmon: gpu pid type sm mem enc dec jpg ofa command...
 
                 gpu.push({
@@ -239,6 +278,7 @@ PlasmaExtras.Representation {
                     name: parts.slice(9).join(" "),
                     memory: 0
                 });
+            // Seção @@GPUMEM: "pid|nome|memoria_mib" vinda de --query-compute-apps.
             } else if (section === "gpumem") {
                 parts = line.split("|");
                 if (parts.length < 3) {
@@ -248,6 +288,7 @@ PlasmaExtras.Representation {
             }
         }
 
+        // Junta os dados de VRAM (GPUMEM) com as métricas do pmon pelo PID.
         var byPid = {};
         for (i = 0; i < gpu.length; i++) {
             byPid[gpu[i].pid] = gpu[i];
@@ -275,6 +316,8 @@ PlasmaExtras.Representation {
             }
         }
 
+        // Calcula um score de atividade por processo e mantém só quem está
+        // realmente usando GPU (score > 0) ou ocupando VRAM (> 0).
         var filteredGpu = [];
         for (i = 0; i < gpu.length; i++) {
             const item = gpu[i];
@@ -295,59 +338,70 @@ PlasmaExtras.Representation {
             return (b.memory || 0) - (a.memory || 0);
         });
 
+        // Limita as listas (7 processos de CPU/RAM e 6 de GPU) e marca carga.
         root.cpuProcs = cpu.slice(0, 7);
         root.ramProcs = ram.slice(0, 7);
         root.gpuProcs = filteredGpu.slice(0, 6);
         root.processDataLoaded = true;
     }
 
+    // Sensor de uso total da CPU (todos os núcleos).
     Sensors.Sensor {
         id: cpuUsage
         sensorId: "cpu/all/usage"
         updateRateLimit: 1000
     }
+    // Sensor com o número de núcleos lógicos da CPU.
     Sensors.Sensor {
         id: cpuCores
         sensorId: "cpu/all/coreCount"
         updateRateLimit: 1000
     }
+    // Sensor com o nome/modelo do processador.
     Sensors.Sensor {
         id: cpuName
         sensorId: "cpu/all/name"
         updateRateLimit: 1000
     }
+    // Sensor de percentual de uso da memória física.
     Sensors.Sensor {
         id: ramUsage
         sensorId: "memory/physical/usedPercent"
         updateRateLimit: 1000
     }
+    // Sensor de percentual de uso da swap.
     Sensors.Sensor {
         id: swapUsage
         sensorId: "memory/swap/usedPercent"
         updateRateLimit: 1000
     }
+    // Sensor de percentual de uso da GPU 0.
     Sensors.Sensor {
         id: gpuUsage
         sensorId: "gpu/gpu0/usage"
         updateRateLimit: 1000
     }
+    // Sensor de percentual de uso da VRAM da GPU 0.
     Sensors.Sensor {
         id: gpuVram
         sensorId: "gpu/gpu0/usedPercent"
         updateRateLimit: 1000
     }
+    // Sensor com o nome/modelo da GPU 0.
     Sensors.Sensor {
         id: gpuName
         sensorId: "gpu/gpu0/name"
         updateRateLimit: 1000
     }
 
+    // Executa o helper externo `plasma-sysmon-tabs-helper` e recebe stdout.
     P5Support.DataSource {
         id: processSource
         engine: "executable"
         connectedSources: []
         property bool running: false
 
+        // Ao terminar o comando, desconecta a fonte e faz o parse se saiu ok.
         onNewData: function(source, data) {
             processSource.running = false;
             processSource.disconnectSource(source);
@@ -356,6 +410,7 @@ PlasmaExtras.Representation {
             }
         }
 
+        // Evita execuções concorrentes do helper e inicia uma nova coleta.
         function refresh() {
             if (processSource.running) {
                 return;
@@ -365,6 +420,7 @@ PlasmaExtras.Representation {
         }
     }
 
+    // Atualiza os processos a cada 2,5s somente enquanto o popup está visível.
     Timer {
         interval: 2500
         running: root.visible
@@ -373,6 +429,7 @@ PlasmaExtras.Representation {
         onTriggered: processSource.refresh()
     }
 
+    // Conteúdo principal do popup: cabeçalho, abas e a página da aba ativa.
     ColumnLayout {
         anchors.fill: parent
         anchors.leftMargin: Kirigami.Units.largeSpacing
@@ -381,6 +438,7 @@ PlasmaExtras.Representation {
         anchors.bottomMargin: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.smallSpacing
 
+        // Cabeçalho: título à esquerda e indicador de atualização à direita.
         RowLayout {
             Layout.fillWidth: true
 
@@ -406,6 +464,8 @@ PlasmaExtras.Representation {
             }
         }
 
+        // Abas CPU/RAM/GPU: botões arredondados com ponto colorido; o clique
+        // altera currentTab e o StackLayout abaixo troca de página.
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
@@ -471,18 +531,21 @@ PlasmaExtras.Representation {
             }
         }
 
+        // Pilha de páginas: índice sincronizado com currentTab.
         StackLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.topMargin: Kirigami.Units.smallSpacing
             currentIndex: root.currentTab
 
+            // Aba CPU: uso total, métricas, uso por núcleo e top processos.
             // ---------------- CPU ----------------
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
 
+                // Cabeçalho da CPU: percentual grande + rótulo e modelo à direita.
                 RowLayout {
                     Layout.fillWidth: true
 
@@ -529,6 +592,8 @@ PlasmaExtras.Representation {
                     barHeight: 10
                 }
 
+                // Grade 2x3 com métricas detalhadas da CPU (user/system/wait,
+                // frequência, temperatura e número de núcleos).
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -568,6 +633,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Título da seção de barras individuais por núcleo.
                 Text {
                     Layout.topMargin: Kirigami.Units.smallSpacing
                     text: "Uso por núcleo"
@@ -578,12 +644,14 @@ PlasmaExtras.Representation {
                     font.bold: true
                 }
 
+                // Grade de 4 colunas com um sensor e uma mini-barra por núcleo.
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 4
                     columnSpacing: Kirigami.Units.largeSpacing
                     rowSpacing: Kirigami.Units.smallSpacing
 
+                    // Cria uma célula para cada núcleo lógico (C1..Cn).
                     Repeater {
                         model: root.cpuCoreCount
 
@@ -632,6 +700,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Título e indicador de atualização da lista de processos de CPU.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -658,6 +727,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Lista dos 7 processos com maior uso de CPU (nome, PID, CPU/RSS).
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
@@ -686,12 +756,14 @@ PlasmaExtras.Representation {
                 }
             }
 
+            // Aba RAM: uso físico, métricas, swap e top processos.
             // ---------------- RAM ----------------
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
 
+                // Cabeçalho da RAM: percentual grande e rótulo de memória usada.
                 RowLayout {
                     Layout.fillWidth: true
 
@@ -722,6 +794,8 @@ PlasmaExtras.Representation {
                     barHeight: 10
                 }
 
+                // Grade 2x3 com métricas da RAM física (usada, total, livre,
+                // cache, buffer e percentual de aplicativos).
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -761,6 +835,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Seção de swap: título + percentual e barra de uso.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.largeSpacing
@@ -793,6 +868,7 @@ PlasmaExtras.Representation {
                     barHeight: 8
                 }
 
+                // Valores absolutos de swap usada e total.
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2
@@ -811,6 +887,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Título e indicador de atualização da lista de processos de RAM.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -837,6 +914,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Lista dos 7 processos com maior uso de RAM (nome, PID, RAM/RSS).
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
@@ -865,12 +943,14 @@ PlasmaExtras.Representation {
                 }
             }
 
+            // Aba GPU: uso, VRAM, métricas e processos usando a placa.
             // ---------------- GPU ----------------
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
 
+                // Cabeçalho da GPU: percentual grande + rótulo e modelo à direita.
                 RowLayout {
                     Layout.fillWidth: true
 
@@ -917,6 +997,7 @@ PlasmaExtras.Representation {
                     barHeight: 10
                 }
 
+                // Seção de VRAM: título + percentual e barra de uso.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -949,6 +1030,8 @@ PlasmaExtras.Representation {
                     barHeight: 8
                 }
 
+                // Grade 2x3 com métricas da GPU (VRAM, temperatura, energia,
+                // frequências do núcleo e da memória).
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -988,6 +1071,7 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Título da lista de processos da GPU e legenda de tipos/mecanismos.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -1014,6 +1098,8 @@ PlasmaExtras.Representation {
                     }
                 }
 
+                // Lista dos até 6 processos com atividade na GPU (CUDA/gráficos,
+                // VRAM e percentuais de SM/MEM/ENC/DEC/JPG/OFA).
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2

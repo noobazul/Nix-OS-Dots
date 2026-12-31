@@ -1,52 +1,62 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
-let
-  pkgs-stable = import inputs.nixpkgs-stable {
-    inherit (pkgs) system;
-    config.allowUnfree = true;
-  };
-in
+# Pacotes extras instalados globalmente no desktop. Os pacotes do tema,
+# tiling, cores dinâmicas e widgets próprios ficam em
+# modules/kde-hyprland/packages.nix para manter este arquivo com o restante
+# do software do dia a dia.
 {
   environment.systemPackages = with pkgs; [
-    pkgs.kdePackages.kate
-    kdePackages.filelight
+    # KDE e utilitários de arquivos
+    pkgs.kdePackages.kate # editor de texto do KDE
+    kdePackages.filelight # analisador de uso de disco
+    # Monitoramento e informações do sistema
     cpu-x
-    vesktop
-    lutris
-    goverlay
-    unrar
-    ffmpeg-full
-    unzip
     cpuinfo
     cpufrequtils
-    git
-    protonplus
-    zapfast
-    vscode
-    discord
-    vlc
-    python314
-    python313
-    chatgpt
-    wget
-    yt-dlp
-    gparted
+    lact # controle de fans/GPU AMD
+    nvitop # monitor de GPU NVIDIA no terminal
+    pciutils
+    # Comunicação e navegadores
+    vesktop # cliente Discord com suporte a Wayland/QuickCSS
     telegram-desktop
+    chatgpt
+    opencode-desktop
+    # Jogos, emulação e overclock/overlay
+    lutris
+    heroic
+    prismlauncher
     mangohud
-    protontricks
-    nixfmt
-    qbittorrent
-    lact
+    goverlay
     gamescope
-    android-tools
-    qtscrcpy
-    fluxer-bin
+    protonplus
+    protontricks
     wine
     epic-games-launcher
-    opencode-desktop
+    # Vídeo, áudio, imagem e downloads
+    vlc
+    ffmpeg-full
+    yt-dlp
+    qbittorrent
+    gparted
+    # Desenvolvimento e terminal
+    git
+    vscode
+    python314
+    python313
+    nixfmt
+    # Arquivos compactados
+    unrar
+    unzip
+    # Android
+    android-tools
+    qtscrcpy
+    # Acesso remoto (cliente RDP usado pelo Monitor Virtual do KDE Connect)
     kdePackages.krdc
-    prismlauncher
-    # NVIDIA
+    # Outros utilitários
+    zapfast
+    fluxer-bin
+    wget
+    # Ferramentas de vídeo/GPU (VA-API, VDPAU, Vulkan, OpenGL, NVIDIA)
     libva-utils
     vdpauinfo
     vulkan-tools
@@ -56,11 +66,9 @@ in
     wgpu-utils
     mesa
     libglvnd
-    nvitop
     libGL
     vulkan-loader
     nvidia-vaapi-driver
-    pciutils
     mesa-demos
   ];
 }

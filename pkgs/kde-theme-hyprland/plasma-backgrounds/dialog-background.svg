@@ -16,7 +16,9 @@
   <path id="topright" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 46,10 V 24 H 60 C 60,16.268 52.268,10 46,10 Z"/>
   <path id="bottomleft" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 14,70 V 56 H 0 C 0,63.732 6.268,70 14,70 Z"/>
   <path id="bottomright" style="fill:currentColor" fill="currentColor" class="ColorScheme-Background" d="M 46,70 V 56 H 60 C 60,63.732 53.732,70 46,70 Z"/>
-  <!-- máscara (mesma silhueta, deslocada em x=100) -->
+  <!-- Máscara de recorte: mesma silhueta dos painéis, deslocada em x=100.
+       O Plasma usa essas formas pretas para aplicar blur/sombra só na área
+       visível do painel/diálogo. -->
   <rect id="mask-top" x="114" y="10" width="32" height="14" fill="#000"/>
   <rect id="mask-bottom" x="114" y="56" width="32" height="14" fill="#000"/>
   <rect id="mask-left" x="100" y="24" width="14" height="32" fill="#000"/>
@@ -26,7 +28,10 @@
   <path id="mask-topright" fill="#000" d="M 146,10 V 24 H 160 C 160,16.268 152.268,10 146,10 Z"/>
   <path id="mask-bottomleft" fill="#000" d="M 114,70 V 56 H 100 C 100,63.732 106.268,70 114,70 Z"/>
   <path id="mask-bottomright" fill="#000" d="M 146,70 V 56 H 160 C 160,63.732 153.732,70 146,70 Z"/>
-  <!-- hints: margens de conteúdo (4px) e centro tileável -->
+  <!-- Hints do Plasma 9-slice:
+       - margens (magenta): área de conteúdo/stretch das bordas;
+       - inset (verde): espessura da borda que não estica;
+       - centro tileável (laranja): ponto que define a área repetível. -->
   <rect id="hint-top-margin" x="14" y="10" width="4" height="4" fill="#ff00ff"/>
   <rect id="hint-bottom-margin" x="14" y="66" width="4" height="4" fill="#ff00ff"/>
   <rect id="hint-left-margin" x="0" y="38" width="4" height="4" fill="#ff00ff"/>

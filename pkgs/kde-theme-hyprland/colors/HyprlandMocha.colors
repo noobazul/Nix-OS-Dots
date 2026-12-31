@@ -1,3 +1,4 @@
+# Efeitos de cor aplicados a widgets desabilitados (dessaturação/contraste).
 [ColorEffects:Disabled]
 Color=49,50,68
 ColorAmount=0.5
@@ -7,6 +8,7 @@ ContrastEffect=0
 IntensityAmount=0
 IntensityEffect=0
 
+# Efeitos de cor para janelas inativas (desativado: só muda seleção).
 [ColorEffects:Inactive]
 ChangeSelectionColor=true
 Color=88,91,112
@@ -18,6 +20,7 @@ Enable=false
 IntensityAmount=0
 IntensityEffect=0
 
+# Botões: fundos translúcidos (alpha 210/220) e cores de texto/destaque.
 [Colors:Button]
 BackgroundAlternate=49,50,68,210
 BackgroundNormal=69,71,90,220
@@ -32,6 +35,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Áreas complementares (ex.: barras de ferramentas escuras), alpha 205/215.
 [Colors:Complementary]
 BackgroundAlternate=17,17,27,205
 BackgroundNormal=24,24,37,215
@@ -46,6 +50,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Cabeçalhos/titlebars ativas, alpha 190/195.
 [Colors:Header]
 BackgroundAlternate=24,24,37,190
 BackgroundNormal=30,30,46,195
@@ -60,6 +65,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Cabeçalhos de janelas inativas, alpha 180 (mais transparentes).
 [Colors:Header][Inactive]
 BackgroundAlternate=24,24,37,180
 BackgroundNormal=24,24,37,180
@@ -74,6 +80,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Seleção: fundo mauve (203,166,247) e texto escuro para contraste.
 [Colors:Selection]
 BackgroundAlternate=203,166,247
 BackgroundNormal=203,166,247
@@ -88,6 +95,7 @@ ForegroundNormal=30,30,46
 ForegroundPositive=17,17,27
 ForegroundVisited=17,17,27
 
+# Tooltips: fundo quase opaco (alpha 220/230) para legibilidade.
 [Colors:Tooltip]
 BackgroundAlternate=17,17,27,220
 BackgroundNormal=24,24,37,230
@@ -102,6 +110,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Áreas de visualização (listas, editores), alpha 170/185.
 [Colors:View]
 BackgroundAlternate=24,24,37,170
 BackgroundNormal=30,30,46,185
@@ -116,6 +125,7 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Janelas: fundo principal translúcido (alpha 180/190).
 [Colors:Window]
 BackgroundAlternate=49,50,68,180
 BackgroundNormal=30,30,46,190
@@ -130,14 +140,17 @@ ForegroundNormal=205,214,244
 ForegroundPositive=166,227,161
 ForegroundVisited=203,166,247
 
+# Metadados do esquema: id interno e nome exibido nas configurações.
 [General]
 ColorScheme=HyprlandMocha
 Name=Hyprland Mocha
 shadeSortColumn=true
 
+# Ajustes gerais de contraste do KDE.
 [KDE]
 contrast=0
 
+# Cores do gerenciador de janelas: barra ativa/inativa e alpha.
 [WM]
 activeBackground=17,17,27,195
 activeBlend=205,214,244

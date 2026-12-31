@@ -1,3 +1,5 @@
+// Linha de processo nas listas de "maior uso": nome, PID e detalhe
+// (ex.: %CPU + memória, ou tipo/VRAM/motores da GPU).
 import QtQuick
 import QtQuick.Layouts
 
@@ -6,14 +8,17 @@ import org.kde.kirigami as Kirigami
 RowLayout {
     id: root
 
+    // Dados do processo fornecidos pelo delegate do Repeater no Full.qml.
     property string name
     property string pid
     property string detail
+    // Cor do recurso (CPU, RAM ou GPU).
     property color accent: "#cba6f7"
 
     Layout.fillWidth: true
     spacing: Kirigami.Units.smallSpacing
 
+    // Barrinha colorida vertical identificando o recurso.
     Rectangle {
         Layout.alignment: Qt.AlignVCenter
         implicitWidth: 3
@@ -24,6 +29,7 @@ RowLayout {
         color: root.accent
     }
 
+    // Nome do processo (ocupa o espaço disponível e elide se faltar espaço).
     Text {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
@@ -34,6 +40,7 @@ RowLayout {
         font.pixelSize: Kirigami.Theme.smallFont.pixelSize
     }
 
+    // PID do processo em texto discreto (#1234).
     Text {
         Layout.alignment: Qt.AlignVCenter
         text: root.pid ? "#" + root.pid : ""
@@ -43,6 +50,7 @@ RowLayout {
         font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize - 1)
     }
 
+    // Detalhe do processo alinhado à direita (uso/memória/VRAM).
     Text {
         Layout.maximumWidth: 380
         Layout.alignment: Qt.AlignVCenter | Qt.AlignRight

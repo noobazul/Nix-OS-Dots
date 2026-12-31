@@ -11,10 +11,13 @@
 # Helper do kde-material-you-colors que tira screenshot da janela do desktop
 # via org.kde.KWin.ScreenShot2 (permite extrair cores de wallpapers animados,
 # vídeos e slideshows, não só de imagens estáticas).
+# O código vem do próprio repositório do kde-material-you-colors (v2.3.0),
+# mas compilamos apenas o helper C++/Qt, sem instalar o plasmoid do projeto.
 stdenv.mkDerivation rec {
   pname = "kde-material-you-colors-screenshot-helper";
   version = "2.3.0";
 
+  # Código-fonte fixado no GitHub com hash de integridade.
   src = fetchFromGitHub {
     owner = "luisbocanegra";
     repo = "kde-material-you-colors";
@@ -22,12 +25,14 @@ stdenv.mkDerivation rec {
     hash = "sha256-B0KlFbuiELrZnFoVZ7gBv5xZkd77DfpdXiHlSdQ1bgw=";
   };
 
+  # Ferramentas de build CMake/Ninja + módulos extras do KDE.
   nativeBuildInputs = [
     cmake
     ninja
     kdePackages.extra-cmake-modules
   ];
 
+  # Dependência: apenas Qt6 Base (QDBus/QImage, sem GUI).
   buildInputs = [
     qt6.qtbase
   ];
@@ -35,12 +40,14 @@ stdenv.mkDerivation rec {
   # Não precisa wrapQtApps: o helper só usa QDBus/QImage, não abre janela.
   dontWrapQtApps = true;
 
+  # Desliga a instalação do plasmoid (o widget é usado só pelo daemon).
   cmakeFlags = [
     "-DINSTALL_PLASMOID=OFF"
     "-DPACKAGE_PLASMOID=OFF"
   ];
 
   # O desktop file é o que autoriza o helper no KWin (interfaces D-Bus restritas).
+  # X-KDE-DBUS-Restricted-Interfaces libera somente org.kde.KWin.ScreenShot2.
   postInstall = ''
         mkdir -p $out/share/applications
         cat > $out/share/applications/kde-material-you-colors-screenshot-helper.desktop <<EOF

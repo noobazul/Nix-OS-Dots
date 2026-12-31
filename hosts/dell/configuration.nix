@@ -115,7 +115,7 @@
     packages = [ pkgs.kdePackages.kate ];
   };
 
-  # Instala o Kde Connect.
+  # Instala o KDE Connect e libera as portas 1714-1764 do protocolo.
   programs.kdeconnect = {
     enable = true;
     openFirewall = true;
@@ -154,6 +154,8 @@
     unzip
     fcitx5
     wine
+    # Cliente RDP usado pelo Monitor Virtual do KDE Connect (o servidor krdp
+    # vem junto com o Plasma 6).
     kdePackages.krdc
   ];
 

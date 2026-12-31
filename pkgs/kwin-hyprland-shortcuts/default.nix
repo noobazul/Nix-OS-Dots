@@ -11,16 +11,21 @@ stdenvNoCC.mkDerivation {
   pname = "kwin-hyprland-shortcuts";
   version = "1.0.0";
 
+  # A fonte são metadata.json e contents/ui/main.qml desta pasta.
   src = ./.;
 
+  # Script QML declarativo; não há etapa de build.
   dontBuild = true;
 
   installPhase = ''
     runHook preInstall
 
+    # O KWin procura scripts em share/kwin/scripts/<id-do-script>.
     dest=$out/share/kwin/scripts/hyprlandshortcuts
     mkdir -p $dest/contents/ui
+    # Metadados exigidos pelo KWin (API declarativescript, id hyprlandshortcuts).
     install -Dm644 metadata.json $dest/metadata.json
+    # Implementação QML dos atalhos HyprlandMoveWindowToDesktop1..5.
     install -Dm644 contents/ui/main.qml $dest/contents/ui/main.qml
 
     runHook postInstall

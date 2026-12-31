@@ -1,3 +1,9 @@
+# Padrões do Global Theme "Hyprland Mocha".
+# Este arquivo é lido pelo Plasma quando o tema global é aplicado nas
+# Configurações do Sistema: aponta widget style, cores, ícones, Plasma style,
+# cursor, decoração do KWin e tela de abertura (KSplash).
+
+# Estilo dos widgets/aplicativos e esquema de cores do tema.
 [kdeglobals][KDE]
 widgetStyle=Darkly
 
@@ -5,21 +11,27 @@ widgetStyle=Darkly
 ColorScheme=HyprlandMocha
 AccentColor=203,166,247
 
+# Tema de ícones escuro.
 [kdeglobals][Icons]
 Theme=Papirus-Dark
 
+# Plasma style próprio (cópia do Darkly com blur e cantos arredondados).
 [plasmarc][Theme]
 name=hyprland-mocha
 
+# Wallpaper padrão sugerido pelo tema (imagem Flow do Plasma).
 [Wallpaper]
 Image=Flow
 
+# Cursor do mouse Bibata.
 [kcminputrc][Mouse]
 cursorTheme=Bibata-Modern-Ice
 
+# Decoração de janelas Darkly.
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.darkly
 theme=Darkly
 
+# Tela de abertura (splash) do Plasma.
 [ksplashrc][KSplash]
 Theme=org.kde.breeze.desktop
