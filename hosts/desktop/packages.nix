@@ -18,31 +18,22 @@ in
     ffmpeg-full
     unzip
     cpuinfo
-    cpupower-gui
     cpufrequtils
-    lmstudio
     git
     protonplus
     zapfast
     vscode
-    boxbuddy
-    distrobox
-    pcsx2
-    obs-studio
     discord
     vlc
     python314
     python313
     chatgpt
     wget
-    inputs.app-manager.packages.x86_64-linux.default
-    inputs.drift.packages.${pkgs.stdenv.hostPlatform.system}.default
     yt-dlp
     gparted
     telegram-desktop
     mangohud
     protontricks
-    mangojuice
     nixfmt
     qbittorrent
     lact
@@ -55,7 +46,6 @@ in
     opencode-desktop
     kdePackages.krdc
     prismlauncher
-    #   inputs.iriori.packages.${pkgs.stdenv.hostPlatform.system}.default
     # NVIDIA
     libva-utils
     vdpauinfo

@@ -2,22 +2,16 @@
   description = "Teste Duvidoso";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    #nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     disko = {
       url = "git+https://github.com/nix-community/disko?shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
-    app-manager.url = "github:kem-a/AppManager";
     eac-service = {
       url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
       flake = false;
-    };
-    drift = {
-      url = "github:CutWire-Studios/Drift";
-      # Reuse the system nixpkgs instead of fetching a second copy.
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -27,10 +21,6 @@
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
-    };
-    iriori = {
-      url = "github:irori-app/irori";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     windows-11-kde-theme = {
       url = "github:YohakuSama/Windows-11-KDE-Theme/v2.0.1";
@@ -42,7 +32,7 @@
     {
       self,
       nixpkgs,
-      nixpkgs-stable,
+      nixpkgs-unstable,
       ...
     }@inputs:
     let
