@@ -48,6 +48,7 @@
     fluxer-bin
     wget
     adwaita-icon-theme
+    remmina
     # Ferramentas de vídeo/GPU (VA-API, VDPAU, Vulkan, OpenGL, NVIDIA)
     libva-utils
     vdpauinfo

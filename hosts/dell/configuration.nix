@@ -103,9 +103,6 @@
     settings.PasswordAuthentication = false;
   };
 
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIW49FH/zRZLNpbJLiEDpgkewlvFM+TguKOuMoFU3oy3 efraim@nixos"
-  ];
   # Cria a conta principal e instala o Kate para esse usuário.
   users.users.efraimgds = {
     isNormalUser = true;
@@ -160,6 +157,7 @@
     kdePackages.krdc
     rustconn
     adwaita-icon-theme
+    remmina
   ];
 
   programs.gpu-screen-recorder.ui.enable = true;
