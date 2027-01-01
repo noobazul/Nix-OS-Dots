@@ -80,7 +80,7 @@
           inputs.disko.nixosModules.disko
           (mods + "/samba.nix")
           #RDP
-          (mods + "/krdpserver.nix")
+          (mods + "/krdp-certificates.nix")
           # Particionamento/formatação declarados para o Dell.
           (hosts + "/dell/disk-config.nix")
           # Configuração principal do Dell (hardware, Plasma, pacotes).
