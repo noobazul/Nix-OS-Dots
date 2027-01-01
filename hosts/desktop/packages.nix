@@ -44,6 +44,7 @@
     android-tools
     qtscrcpy
     kdePackages.krdc
+    kdePackages.krdp
     zapfast
     fluxer-bin
     wget

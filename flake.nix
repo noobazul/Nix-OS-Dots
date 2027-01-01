@@ -79,6 +79,8 @@
           # Módulo NixOS do Disko para aplicar disk-config.nix.
           inputs.disko.nixosModules.disko
           (mods + "/samba.nix")
+          #RDP
+          (mods + "/krdpserver.nix")
           # Particionamento/formatação declarados para o Dell.
           (hosts + "/dell/disk-config.nix")
           # Configuração principal do Dell (hardware, Plasma, pacotes).

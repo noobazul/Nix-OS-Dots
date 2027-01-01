@@ -45,6 +45,9 @@
     firewall.allowedTCPPorts = [ 22 ];
   };
 
+  # Certificado/chave do krdpserver para o usuário local (abre 5900-5920 também).
+  services.krdpCertificates.users = [ "efraimgds" ];
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
@@ -100,7 +103,7 @@
   services.openssh = {
     enable = true;
     settings.PermitRootLogin = "prohibit-password";
-  
+
   };
 
   # Cria a conta principal e instala o Kate para esse usuário.
@@ -155,6 +158,7 @@
     fcitx5
     wine
     kdePackages.krdc
+    kdePackages.krdp
     rustconn
     adwaita-icon-theme
     remmina
