@@ -39,6 +39,11 @@
       url = "github:TXG0Fk3/nixTXgs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # sops-nix: descriptografa segredos cifrados no /run/secrets na ativação.
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # Saídas do flake: configurações NixOS, módulos reutilizáveis e pacotes locais.
@@ -102,9 +107,14 @@
         system = "x86_64-linux";
         modules = [
           inputs.disko.nixosModules.disko
+          # Módulo que lê secrets/server.yaml e grava em /run/secrets.
+          inputs.sops-nix.nixosModules.sops
           (mods + "/samba.nix")
           (hosts + "/server/disk-config.nix")
           (hosts + "/server/configuration.nix")
+          # Segredos e túnel Cloudflare do Server.
+          (hosts + "/server/secrets.nix")
+          (hosts + "/server/cloudflared.nix")
         ];
       };
 
