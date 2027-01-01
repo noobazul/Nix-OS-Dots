@@ -100,7 +100,7 @@
   services.openssh = {
     enable = true;
     settings.PermitRootLogin = "prohibit-password";
-    settings.PasswordAuthentication = false;
+  
   };
 
   # Cria a conta principal e instala o Kate para esse usuário.
