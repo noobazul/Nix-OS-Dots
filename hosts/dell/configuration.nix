@@ -100,7 +100,7 @@
   services.openssh = {
     enable = true;
     settings.PermitRootLogin = "prohibit-password";
-    settings.PasswordAuthentication = false;
+  
   };
 
   users.users.root.openssh.authorizedKeys.keys = [
