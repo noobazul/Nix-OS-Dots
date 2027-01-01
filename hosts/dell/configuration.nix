@@ -41,8 +41,12 @@
     networkmanager = {
       enable = true;
     };
-    # Permite SSH (útil para administração remota e instalação via SSH).
-    firewall.allowedTCPPorts = [ 22 ];
+    # SSH + RDP (KRDP / Área de Trabalho Remota do Plasma).
+    firewall.allowedTCPPorts = [
+      22
+      3389
+    ];
+    firewall.allowedUDPPorts = [ 3389 ];
   };
 
   # Certificado/chave do krdpserver para o usuário local (abre 5900-5920 também).
