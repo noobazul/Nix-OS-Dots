@@ -156,6 +156,7 @@
     wine
     kdePackages.krdc
     rustconn
+    adwaita-icon-theme
   ];
 
   programs.gpu-screen-recorder.ui.enable = true;

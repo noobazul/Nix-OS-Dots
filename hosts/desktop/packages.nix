@@ -47,6 +47,7 @@
     zapfast
     fluxer-bin
     wget
+    adwaita-icon-theme
     # Ferramentas de vídeo/GPU (VA-API, VDPAU, Vulkan, OpenGL, NVIDIA)
     libva-utils
     vdpauinfo
